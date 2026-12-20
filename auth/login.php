@@ -6,13 +6,40 @@ if (isset($_SESSION['admin'])) {
   exit;
 }
 
+require_once __DIR__ . '/../includes/brand.php';
+
+$secretsPath = __DIR__ . '/../config/secrets.php';
+if (file_exists($secretsPath)) {
+  require_once $secretsPath;
+}
+
+function sg_verify_password(string $plain, string $storedHash): bool
+{
+  if (str_starts_with($storedHash, 'pbkdf2:sha256:')) {
+    $parts = explode(':', $storedHash, 5);
+    if (count($parts) === 5) {
+      $iters = (int)$parts[2];
+      $salt  = $parts[3];
+      $hash  = $parts[4];
+      $calc  = hash_pbkdf2('sha256', $plain, $salt, $iters);
+      return hash_equals($hash, $calc);
+    }
+    return false;
+  }
+  return password_verify($plain, $storedHash);
+}
+
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-  $username = $_POST['username'] ?? '';
+  $username = trim($_POST['username'] ?? '');
   $password = $_POST['password'] ?? '';
 
-  if ($username === "admin" && $password === "admin123") {
+  $expectedUser = defined('ADMIN_USER') ? ADMIN_USER : '';
+  $expectedHash = defined('ADMIN_PASS_HASH') ? ADMIN_PASS_HASH : '';
+
+  if ($expectedUser !== '' && $expectedHash !== '' && hash_equals($expectedUser, $username) && sg_verify_password($password, $expectedHash)) {
+    session_regenerate_id(true);
     $_SESSION['admin'] = true;
     header("Location: ../dashboard/index.php");
     exit;
@@ -25,43 +52,38 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2a2b">
   <title>SlopeGuard — Sign In</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../assets/css/tokens.css" as="style">
+  <link rel="preload" href="../assets/css/login.css" as="style">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/login.css">
+  <!-- Kept only for password lock icon (bx-lock-alt), not present in custom icon grid -->
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/js/theme.js"></script>
 </head>
 <body>
 
-<div class="login-page">
+<main class="login-page">
 
   <!-- LEFT: Branding -->
-  <div class="login-left">
+  <section class="login-left" aria-label="System overview">
     <div class="login-left-inner">
 
       <div class="login-logo-wrap">
-        <svg width="56" height="56" viewBox="0 0 96 96" fill="none" class="login-logo-icon">
-          <defs><clipPath id="sc1"><path d="M48 6 L90 22 L90 58 Q90 80 48 92 Q6 80 6 58 L6 22 Z"/></clipPath></defs>
-          <path d="M48 6 L90 22 L90 58 Q90 80 48 92 Q6 80 6 58 L6 22 Z" fill="#0d2a2b" stroke="#0e9fa0" stroke-width="2.5"/>
-          <g clip-path="url(#sc1)" opacity="0.65">
-            <line x1="0"  y1="96" x2="96" y2="0"   stroke="#0e9fa0" stroke-width="7"/>
-            <line x1="8"  y1="104" x2="104" y2="8"  stroke="#1ab8a0" stroke-width="6"/>
-            <line x1="-8" y1="88"  x2="88"  y2="-8" stroke="#0a7a7b" stroke-width="6"/>
-            <line x1="16" y1="112" x2="112" y2="16" stroke="#0e9fa0" stroke-width="5"/>
-            <line x1="-16" y1="80" x2="80"  y2="-16"stroke="#0a7a7b" stroke-width="4"/>
-          </g>
-          <g clip-path="url(#sc1)">
-            <polygon points="32,74 48,42 64,74" fill="#0d2a2b" opacity="0.96"/>
-            <polygon points="22,74 34,54 46,74" fill="#0d2a2b" opacity="0.9"/>
-            <polygon points="44,45 48,36 52,45 48,42" fill="#e0f7f7" opacity="0.9"/>
-          </g>
-          <circle cx="10" cy="20" r="3" fill="#0e9fa0" opacity="0.75"/>
-          <circle cx="86" cy="20" r="3" fill="#0e9fa0" opacity="0.75"/>
-        </svg>
-        <div>
-          <div class="login-brand-name">SlopeGuard</div>
-          <div class="login-brand-sub">ADVANCED LANDSLIDE EARLY WARNING SYSTEM</div>
-        </div>
+        <?= render_brand([
+          'variant' => 'horizontal',
+          'theme'   => 'light',
+          'size'    => 'lg',
+          'base'    => '../',
+        ]) ?>
       </div>
 
       <div class="login-divider"></div>
@@ -72,72 +94,84 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
       <div class="login-features">
         <div class="login-feature-item">
-          <i class='bx bx-radio-circle-marked'></i>
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
           <span>Real-time data from 3 active sensor nodes</span>
         </div>
         <div class="login-feature-item">
-          <i class='bx bx-bell'></i>
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-sms"></use></svg>
           <span>Automated risk detection and SMS alerts</span>
         </div>
         <div class="login-feature-item">
-          <i class='bx bx-map-alt'></i>
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-map"></use></svg>
           <span>Live geospatial node monitoring</span>
         </div>
         <div class="login-feature-item">
-          <i class='bx bx-line-chart'></i>
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
           <span>Historical sensor trend analysis</span>
         </div>
       </div>
 
       <p class="login-region">Manolo Fortich, Bukidnon &middot; Philippines</p>
     </div>
-  </div>
+  </section>
 
   <!-- RIGHT: Form -->
-  <div class="login-right">
+  <section class="login-right" aria-label="Administrator sign in">
+    <button type="button" class="login-theme-btn" data-theme-toggle aria-label="Toggle theme">
+      <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
+    </button>
+
     <div class="login-card">
+      <div class="login-mobile-brand">
+        <div class="sg-brand sg-brand--horizontal">
+          <img class="sg-brand__mark"
+               src="../assets/img/brand/logo-mark.svg"
+               data-logo-light="../assets/img/brand/logo-mark.svg"
+               data-logo-dark="../assets/img/brand/logo-mark-white.svg"
+               alt="" aria-hidden="true">
+          <span class="sg-brand__text">
+            <span class="sg-brand__name">SlopeGuard</span>
+            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
+          </span>
+        </div>
+      </div>
+
       <p class="login-card-label">Administrator Access</p>
-      <h2>Sign in to your account</h2>
+      <h1>Sign in to your account</h1>
       <p class="login-card-sub">Enter your credentials to access the dashboard</p>
 
       <?php if ($error): ?>
-        <div class="error-msg">
-          <i class='bx bx-error-circle'></i>
-          <?= htmlspecialchars($error) ?>
+        <div class="error-msg" role="alert">
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+          <span><?= htmlspecialchars($error) ?></span>
         </div>
       <?php endif; ?>
 
       <form method="POST" autocomplete="off">
         <div class="input-group">
-          <label>Username</label>
+          <label for="username">Username</label>
           <div class="input-box">
-            <i class='bx bx-user input-icon'></i>
-            <input type="text" name="username" placeholder="Enter your username" required>
+            <svg class="icon icon-md input-icon" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>
+            <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
           </div>
         </div>
         <div class="input-group">
-          <label>Password</label>
+          <label for="password">Password</label>
           <div class="input-box">
-            <i class='bx bx-lock-alt input-icon'></i>
-            <input type="password" name="password" placeholder="Enter your password" required>
+            <i class='bx bx-lock-alt input-icon' aria-hidden="true"></i>
+            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
           </div>
-        </div>
-        <div class="remember-forgot">
-          <label class="remember-label">
-            <input type="checkbox" name="remember"> Remember me
-          </label>
-          <a href="#" class="forgot-link">Forgot password?</a>
         </div>
         <button type="submit" class="btn-login">
           <span>Sign In</span>
-          <i class='bx bx-log-in-circle'></i>
         </button>
       </form>
     </div>
-    <p class="login-footer-note">SlopeGuard &copy; <?= date('Y') ?> &middot; Davao Region</p>
-  </div>
 
-</div>
+    <p class="login-footer-note">SlopeGuard &copy; <?= date('Y') ?> &middot; Manolo Fortich, Bukidnon</p>
+  </section>
+
+</main>
 
 </body>
 </html>
