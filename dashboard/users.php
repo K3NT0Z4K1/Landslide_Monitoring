@@ -76,19 +76,21 @@ $users = ($tableExists && $tableExists->num_rows > 0)
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>Authorized Users — SlopeGuard</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Authorized Users &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/style.css" as="style">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/shell.js" defer></script>
 </head>
 
@@ -100,19 +102,16 @@ $users = ($tableExists && $tableExists->num_rows > 0)
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
+          <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Authorized Users</h1>
         <p>Google Sign-In Allowlist &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+          <?= icon('ui-clock', 16) ?>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
-        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-        </button>
         <?= sg_render_topbar_user() ?>
       </div>
     </header>
@@ -121,14 +120,14 @@ $users = ($tableExists && $tableExists->num_rows > 0)
 
       <?php if ($notice): ?>
         <div class="alert-banner normal fade-in" role="status">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
+          <?= icon('status-safe', 18) ?>
           <span><?= htmlspecialchars($notice) ?></span>
         </div>
       <?php endif; ?>
 
       <?php if ($errorMsg): ?>
         <div class="alert-banner danger fade-in" role="alert">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+          <?= icon('status-danger', 18) ?>
           <span><?= htmlspecialchars($errorMsg) ?></span>
         </div>
       <?php endif; ?>
@@ -136,7 +135,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
       <?php if (!$users): ?>
         <section class="panel">
           <div class="empty-state">
-            <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
+            <?= icon('status-warning', 72, ['lazy' => true]) ?>
             <p>The <code>admin_users</code> table does not exist yet. Run <code>db/db_migration_oauth.sql</code> in phpMyAdmin first.</p>
           </div>
         </section>
@@ -144,7 +143,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
         <section class="panel" aria-label="Add authorized user">
           <div class="panel-header">
             <div class="panel-title">
-              <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>
+              <?= icon('ui-user', 18) ?>
               Add Authorized Google Account
             </div>
             <span class="panel-badge teal">Allowlist only</span>
@@ -176,7 +175,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
         <section class="panel" aria-label="Allowlist table">
           <div class="panel-header">
             <div class="panel-title">
-              <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>
+              <?= icon('ui-user', 18) ?>
               Pre-Registered Accounts
             </div>
             <span class="panel-badge teal"><?= (int)$users->num_rows ?> accounts</span>
@@ -198,7 +197,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
                   <tr>
                     <td class="mono" data-label="Email"><?= htmlspecialchars($u['email']) ?></td>
                     <td data-label="Name"><?= htmlspecialchars($u['name'] ?: '—') ?></td>
-                    <td data-label="Role"><span class="badge normal"><?= htmlspecialchars(ucfirst($u['role'])) ?></span></td>
+                    <td data-label="Role"><span class="badge neutral"><?= htmlspecialchars(ucfirst($u['role'])) ?></span></td>
                     <td data-label="Status">
                       <?php if ((int)$u['is_active'] === 1): ?>
                         <span class="badge normal">Active</span>
