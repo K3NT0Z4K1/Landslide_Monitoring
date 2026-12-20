@@ -51,6 +51,16 @@ $unread_alerts = $unread_alerts ?? 0;
       <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
       <span class="nav-label">Readings Summary</span>
     </a>
+    <a href="risk_levels.php?node=<?= (int)$node ?>" class="nav-item <?= $active_page === 'risk_levels' ? 'active' : '' ?>" title="Risk Levels">
+      <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
+      <span class="nav-label">Risk Levels</span>
+    </a>
+    <?php if (($_SESSION['user_role'] ?? 'admin') === 'admin'): ?>
+      <a href="users.php" class="nav-item <?= $active_page === 'users' ? 'active' : '' ?>" title="Authorized Users">
+        <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>
+        <span class="nav-label">Authorized Users</span>
+      </a>
+    <?php endif; ?>
   </nav>
 
   <div class="sidebar-footer">
