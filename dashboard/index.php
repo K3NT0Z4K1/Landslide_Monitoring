@@ -44,22 +44,24 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>Dashboard — SlopeGuard</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Dashboard &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/style.css" as="style">
-  <link rel="preload" href="../assets/img/icons/sprite.svg" as="image" type="image/svg+xml">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
-  <?= sg_render_risk_meta_script() ?>
+  <?= sg_render_risk_meta_script('../') ?>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="../assets/js/icons.js" defer></script>
   <script src="../assets/js/shell.js" defer></script>
   <script src="../assets/js/charts.js" defer></script>
 </head>
@@ -73,18 +75,18 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
+          <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Dashboard</h1>
         <p>Welcome back, Admin &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+          <?= icon('ui-clock', 16) ?>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
         <form method="GET" class="node-select-wrap">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
+          <?= icon('sensor-node', 20) ?>
           <label for="nodeSelect" class="sr-only">Select sensor node</label>
           <select id="nodeSelect" name="node" onchange="this.form.submit()">
             <option value="1" <?= $node == 1 ? 'selected' : '' ?>>Node 1</option>
@@ -92,16 +94,14 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             <option value="3" <?= $node == 3 ? 'selected' : '' ?>>Node 3</option>
           </select>
         </form>
-        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-        </button>
         <?= sg_render_topbar_user() ?>
       </div>
     </header>
 
     <div class="alert-banner <?= $alert_class ?> fade-in" id="alertBanner" role="status" aria-live="polite">
       <span class="alert-pulse" aria-hidden="true"></span>
-      <svg class="icon icon-md" aria-hidden="true"><use id="alertBannerIcon" href="../assets/img/icons/sprite.svg#<?= $alert_icon ?>"></use></svg>
+      <span class="alert-icon-desktop" id="alertBannerIconDesktop" aria-hidden="true"><?= icon($alert_icon, 40) ?></span>
+      <span class="alert-icon-mobile" id="alertBannerIconMobile" aria-hidden="true"><?= icon($alert_icon, 20) ?></span>
       <div class="alert-banner__body">
         <div><strong id="alertBannerStatus"><?= htmlspecialchars($stInfo['badge_label']) ?></strong> &mdash; <span id="alertBannerMsg"><?= htmlspecialchars($alert_msg) ?></span></div>
         <div class="alert-banner__action" id="alertBannerAction"><?= htmlspecialchars($alert_act) ?></div>
@@ -115,51 +115,61 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 
         <div class="stat-col" id="liveStats" aria-live="polite">
           <div class="stat-card">
-            <div class="stat-label">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-temperature"></use></svg>
-              Temperature
+            <div class="stat-card__top">
+              <div class="stat-card__body">
+                <div class="stat-label">Temperature</div>
+                <div class="stat-value" id="temp"><?= $latest['temperature'] ?? '--' ?></div>
+                <div class="stat-unit">Degrees Celsius (°C)</div>
+              </div>
+              <div class="stat-card__icon" aria-hidden="true"><?= icon('sensor-temperature', 44) ?></div>
             </div>
-            <div class="stat-value" id="temp"><?= $latest['temperature'] ?? '--' ?></div>
-            <div class="stat-unit">Degrees Celsius (°C)</div>
           </div>
 
           <div class="stat-card">
-            <div class="stat-label">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-humidity"></use></svg>
-              Humidity
+            <div class="stat-card__top">
+              <div class="stat-card__body">
+                <div class="stat-label">Humidity</div>
+                <div class="stat-value" id="humidity"><?= $latest['humidity'] ?? '--' ?></div>
+                <div class="stat-unit">Relative Humidity (%)</div>
+              </div>
+              <div class="stat-card__icon" aria-hidden="true"><?= icon('sensor-humidity', 44) ?></div>
             </div>
-            <div class="stat-value" id="humidity"><?= $latest['humidity'] ?? '--' ?></div>
-            <div class="stat-unit">Relative Humidity (%)</div>
           </div>
 
           <div class="stat-card <?= $soilCardCls ?>" id="soilCard">
-            <div class="stat-label">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-soil"></use></svg>
-              Soil Moisture
+            <div class="stat-card__top">
+              <div class="stat-card__body">
+                <div class="stat-label">Soil Moisture</div>
+                <div class="stat-value <?= $soilValCls ?>" id="soil"><?= $latest['soil_moisture'] ?? '--' ?></div>
+                <div class="stat-unit">Percentage (%)</div>
+              </div>
+              <div class="stat-card__icon" aria-hidden="true"><?= icon('sensor-soil', 44) ?></div>
             </div>
-            <div class="stat-value <?= $soilValCls ?>" id="soil"><?= $latest['soil_moisture'] ?? '--' ?></div>
-            <div class="stat-unit">Percentage (%)</div>
           </div>
 
           <div class="stat-card <?= $rainCardCls ?>" id="rainCard">
-            <div class="stat-label">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-rain"></use></svg>
-              Rainfall
+            <div class="stat-card__top">
+              <div class="stat-card__body">
+                <div class="stat-label">Rainfall</div>
+                <div class="stat-value <?= $rainValCls ?>" id="rain"><?= $latest['rainfall'] ?? '--' ?></div>
+                <div class="stat-unit">Millimeters / hour (mm)</div>
+              </div>
+              <div class="stat-card__icon" aria-hidden="true"><?= icon('sensor-rain', 44) ?></div>
             </div>
-            <div class="stat-value <?= $rainValCls ?>" id="rain"><?= $latest['rainfall'] ?? '--' ?></div>
-            <div class="stat-unit">Millimeters / hour (mm)</div>
           </div>
 
           <div class="stat-card <?= $stInfo['card'] ?>" id="riskCard">
-            <div class="stat-label">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-signal"></use></svg>
-              Landslide Risk
+            <div class="stat-card__top">
+              <div class="stat-card__body">
+                <div class="stat-label">Landslide Risk</div>
+                <div class="stat-value risk <?= $stInfo['val'] ?>" id="riskWrap">
+                  <span id="riskIconWrap" aria-hidden="true"><?= icon($alert_icon, 18) ?></span>
+                  <span id="risk"><?= htmlspecialchars($stInfo['badge_label']) ?></span>
+                </div>
+                <div class="stat-unit"><?= $node_labels[$node] ?></div>
+              </div>
+              <div class="stat-card__icon" aria-hidden="true"><?= icon('sensor-signal', 44) ?></div>
             </div>
-            <div class="stat-value risk <?= $stInfo['val'] ?>" id="riskWrap">
-              <svg class="icon icon-md" aria-hidden="true"><use id="riskIcon" href="../assets/img/icons/sprite.svg#<?= $alert_icon ?>"></use></svg>
-              <span id="risk"><?= htmlspecialchars($stInfo['badge_label']) ?></span>
-            </div>
-            <div class="stat-unit"><?= $node_labels[$node] ?></div>
           </div>
         </div>
 
@@ -174,7 +184,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             </div>
             <div class="ide-titlebar-right">
               <span class="ide-port-chip">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-gateway"></use></svg>
+                <?= icon('status-gateway', 16) ?>
                 COM3 / Master Node
               </span>
             </div>
@@ -197,16 +207,16 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                 <span id="liveLabel">Live</span>
               </div>
               <button type="button" class="ide-btn" onclick="pollDashboardState(true)" aria-label="Refresh telemetry" title="Refresh now">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-refresh"></use></svg>
+                <?= icon('ui-refresh', 16) ?>
               </button>
               <button type="button" class="ide-btn" onclick="togglePause()" aria-label="Pause serial monitor" title="Pause / Resume" id="pauseBtn">
-                <svg class="icon icon-sm" aria-hidden="true"><use id="pauseIconUse" href="../assets/img/icons/sprite.svg#action-pause"></use></svg>
+                <span id="pauseIconWrap" aria-hidden="true"><?= icon('action-pause', 16) ?></span>
               </button>
               <button type="button" class="ide-btn" onclick="clearMonitor()" aria-label="Clear serial monitor" title="Clear">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-clear"></use></svg>
+                <?= icon('action-clear', 16) ?>
               </button>
               <button type="button" class="ide-btn" onclick="downloadLog()" aria-label="Download serial log" title="Save log">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-download"></use></svg>
+                <?= icon('action-download', 16) ?>
               </button>
             </div>
           </div>
@@ -244,7 +254,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <section class="panel" aria-label="Temperature and humidity chart">
           <div class="panel-header">
             <div class="panel-title">
-              <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-temperature"></use></svg>
+              <?= icon('sensor-temperature', 18) ?>
               Temperature &amp; Humidity
             </div>
             <span class="panel-badge teal">Live</span>
@@ -256,7 +266,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <section class="panel" aria-label="Rainfall chart">
           <div class="panel-header">
             <div class="panel-title">
-              <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-rain"></use></svg>
+              <?= icon('sensor-rain', 18) ?>
               Rainfall
             </div>
             <span class="panel-badge teal">Live</span>
@@ -270,7 +280,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="panel" aria-label="Soil moisture chart">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-soil"></use></svg>
+            <?= icon('sensor-soil', 18) ?>
             Soil Moisture
           </div>
           <span class="panel-badge teal">Live</span>
@@ -284,16 +294,16 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="panel" aria-label="Recent sensor readings">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            <?= icon('nav-summary', 18) ?>
             Recent Sensor Readings
           </div>
           <div class="export-wrap">
             <span class="panel-badge teal">Last 10 entries</span>
             <button type="button" class="export-btn" onclick="exportData('csv')" aria-label="Export readings as CSV">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-download"></use></svg> CSV
+              <?= icon('action-download', 16) ?> CSV
             </button>
             <button type="button" class="export-btn" onclick="exportData('json')" aria-label="Export readings as JSON">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-export"></use></svg> JSON
+              <?= icon('action-export', 16) ?> JSON
             </button>
           </div>
         </div>
@@ -311,7 +321,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             </thead>
             <tbody id="recentReadingsBody">
               <?php if ($readings->num_rows === 0): ?>
-                <tr><td colspan="6"><div class="empty-state"><p>No readings recorded yet for this node.</p></div></td></tr>
+                <tr><td colspan="6"><div class="empty-state"><?= icon('sensor-node', 72, ['lazy' => true]) ?><p>No readings recorded yet for this node.</p></div></td></tr>
               <?php else: ?>
                 <?php while ($row = $readings->fetch_assoc()):
                   $s   = $row['status'];
@@ -325,7 +335,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                     <td data-label="Rainfall (mm)"><?= htmlspecialchars($row['rainfall']) ?></td>
                     <td data-label="Status">
                       <span class="badge <?= $rm['badge'] ?>" title="Internal code: <?= htmlspecialchars($s) ?>">
-                        <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $rm['icon'] ?>"></use></svg>
+                        <?= icon($rm['icon'], 16) ?>
                         <?= htmlspecialchars($rm['badge_label']) ?>
                       </span>
                     </td>
@@ -339,7 +349,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
           <?php foreach (sg_risk_levels() as $lvl): ?>
             <div class="level-item">
               <span class="badge <?= htmlspecialchars($lvl['badge_class']) ?>">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= htmlspecialchars($lvl['icon']) ?>"></use></svg>
+                <?= icon($lvl['icon'], 16) ?>
                 <?= htmlspecialchars($lvl['badge_label']) ?>
               </span>
             </div>
@@ -353,8 +363,8 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 
   <script>
     const NODE_ID   = <?= (int)$node ?>;
-    const SPRITE    = '../assets/img/icons/sprite.svg';
     const RISK_META = window.SLOPEGUARD_RISK_META || { by_code: {}, levels: {}, thresholds: { soil: { caution: 55, warning: 70, danger: 80 }, rain: { caution: 7.5, warning: 15, danger: 30 } } };
+    let lastBannerIcon = <?= json_encode($alert_icon) ?>;
 
     function metaForStatus(status) {
       const key = String(status || 'SAFE').toUpperCase();
@@ -393,18 +403,25 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       rainCard.className = 'stat-card ' + (rain >= th.rain.danger ? 'danger-card' : rain >= th.rain.warning ? 'warn-card' : rain >= th.rain.caution ? 'caution-card' : 'ok-card');
       rainEl.className   = 'stat-value ' + (rain >= th.rain.danger ? 'danger' : rain >= th.rain.warning ? 'warn' : rain >= th.rain.caution ? 'caution' : 'ok');
 
-      /* Update Risk card & icon */
+      /* Update Risk card & alert banner icons without unnecessary DOM flicker */
       document.getElementById('riskCard').className = 'stat-card ' + meta.card_class;
       document.getElementById('riskWrap').className = 'stat-value risk ' + meta.val_class;
-      document.getElementById('riskIcon').setAttribute('href', `${SPRITE}#${meta.icon}`);
 
-      /* Update Alert Banner */
       const banner = document.getElementById('alertBanner');
       banner.className = `alert-banner ${meta.css_class}`;
-      document.getElementById('alertBannerIcon').setAttribute('href', `${SPRITE}#${meta.icon}`);
       document.getElementById('alertBannerStatus').textContent = meta.badge_label;
       document.getElementById('alertBannerMsg').textContent = meta.description;
       document.getElementById('alertBannerAction').textContent = meta.action_draft;
+
+      if (window.sgIcon && meta.icon !== lastBannerIcon) {
+        lastBannerIcon = meta.icon;
+        const rWrap = document.getElementById('riskIconWrap');
+        const bDesk = document.getElementById('alertBannerIconDesktop');
+        const bMob  = document.getElementById('alertBannerIconMobile');
+        if (rWrap) rWrap.innerHTML = window.sgIcon(meta.icon, 18);
+        if (bDesk) bDesk.innerHTML = window.sgIcon(meta.icon, 40);
+        if (bMob)  bMob.innerHTML  = window.sgIcon(meta.icon, 20);
+      }
     }
 
     function updateReadingsTable(history) {
@@ -412,13 +429,15 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       const tbody = document.getElementById('recentReadingsBody');
       if (!tbody) return;
       if (!history.length) {
-        tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>No readings recorded yet for this node.</p></div></td></tr>';
+        const emptyIco = window.sgIcon ? window.sgIcon('sensor-node', 72, { lazy: true }) : '';
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">${emptyIco}<p>No readings recorded yet for this node.</p></div></td></tr>`;
         return;
       }
       const recent10 = history.slice(-10).reverse();
       tbody.innerHTML = recent10.map(r => {
         const s = r.status || 'SAFE';
         const m = metaForStatus(s);
+        const badgeIco = window.sgIcon ? window.sgIcon(m.icon, 16) : '';
         return `
           <tr>
             <td class="mono" data-label="Date &amp; Time">${escapeHtml(r.datetime)}</td>
@@ -428,7 +447,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             <td data-label="Rainfall (mm)">${escapeHtml(r.rainfall)}</td>
             <td data-label="Status">
               <span class="badge ${m.badge_class}" title="Internal code: ${escapeHtml(s)}">
-                <svg class="icon icon-sm" aria-hidden="true"><use href="${SPRITE}#${m.icon}"></use></svg>
+                ${badgeIco}
                 ${escapeHtml(m.badge_label)}
               </span>
             </td>
@@ -446,7 +465,10 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 
     function togglePause() {
       serialPaused = !serialPaused;
-      document.getElementById('pauseIconUse').setAttribute('href', `${SPRITE}#${serialPaused ? 'action-play' : 'action-pause'}`);
+      const pWrap = document.getElementById('pauseIconWrap');
+      if (pWrap && window.sgIcon) {
+        pWrap.innerHTML = window.sgIcon(serialPaused ? 'action-play' : 'action-pause', 16);
+      }
       document.getElementById('pauseBtn').setAttribute('aria-label', serialPaused ? 'Resume serial monitor' : 'Pause serial monitor');
       document.getElementById('liveLabel').textContent = serialPaused ? 'Paused' : 'Live';
       document.getElementById('liveChip').classList.toggle('is-paused', serialPaused);
