@@ -1,9 +1,29 @@
 let tempChart, rainChart, soilChart;
 let lastRainData = [];
+let lastHistoryStatuses = [];
 
 function tok(name, fallback) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return v || fallback;
+}
+
+function getRiskMeta() {
+  return window.SLOPEGUARD_RISK_META || {
+    levels: {},
+    by_code: {},
+    thresholds: {
+      soil: { caution: 55, warning: 70, danger: 80 },
+      rain: { caution: 7.5, warning: 15, danger: 30 }
+    }
+  };
+}
+
+function levelInfoForCode(code) {
+  const meta = getRiskMeta();
+  const key = String(code || 'SAFE').toUpperCase();
+  return (meta.by_code && meta.by_code[key]) || (meta.levels && meta.levels[1]) || {
+    level: 1, label: 'Low', short_label: 'Low', badge_label: 'Level 1 · Low', accent_token: '--ok-accent'
+  };
 }
 
 function getChartTheme() {
@@ -28,6 +48,41 @@ function getChartTheme() {
   };
 }
 
+/* Lightweight Chart.js plugin to draw firmware threshold annotations */
+const thresholdLinesPlugin = {
+  id: 'sgThresholdLines',
+  afterDatasetsDraw(chart) {
+    const lines = chart.options.plugins?.sgThresholds?.lines;
+    if (!Array.isArray(lines) || !lines.length) return;
+    const { ctx, chartArea, scales } = chart;
+    if (!chartArea || !scales.y) return;
+
+    ctx.save();
+    ctx.font = `500 10px ${tok('--font-mono', 'monospace')}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+
+    lines.forEach(line => {
+      const yPos = scales.y.getPixelForValue(line.value);
+      if (yPos < chartArea.top || yPos > chartArea.bottom) return;
+
+      const color = tok(line.token, line.fallback);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, yPos);
+      ctx.lineTo(chartArea.right, yPos);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = color;
+      ctx.fillText(line.label, chartArea.right - 4, yPos - 2);
+    });
+    ctx.restore();
+  }
+};
+
 function makeBaseOpts(t) {
   return {
     responsive: true,
@@ -51,7 +106,17 @@ function makeBaseOpts(t) {
         borderColor: t.border,
         borderWidth: 1,
         padding: 10,
-        cornerRadius: 8
+        cornerRadius: 8,
+        callbacks: {
+          afterBody(items) {
+            if (!items || !items.length) return '';
+            const idx = items[0].dataIndex;
+            const st = lastHistoryStatuses[idx];
+            if (!st) return '';
+            const info = levelInfoForCode(st);
+            return `Risk: ${info.badge_label} (${st})`;
+          }
+        }
       }
     },
     scales: {
@@ -70,11 +135,11 @@ function makeBaseOpts(t) {
   };
 }
 
-/* Unified with sensor node firmware thresholds (7.5 / 15 / 30 mm) */
 function getRainBarColor(v, t) {
-  if (v >= 30)  return t.danger;
-  if (v >= 15)  return t.warn;
-  if (v >= 7.5) return t.caution;
+  const th = getRiskMeta().thresholds.rain;
+  if (v >= th.danger)  return t.danger;
+  if (v >= th.warning) return t.warn;
+  if (v >= th.caution) return t.caution;
   return t.rain;
 }
 
@@ -84,7 +149,8 @@ function initCharts() {
   const soilEl = document.getElementById('soilChart');
   if (!tempEl || !rainEl || !soilEl || typeof Chart === 'undefined') return;
 
-  const t = getChartTheme();
+  const t  = getChartTheme();
+  const th = getRiskMeta().thresholds;
   Chart.defaults.font.family = t.font;
   Chart.defaults.color = t.tick;
 
@@ -112,20 +178,54 @@ function initCharts() {
 
   rainChart = new Chart(rainEl, {
     type: 'bar',
+    plugins: [thresholdLinesPlugin],
     data: {
       labels: [...el],
-      datasets: [{ label: 'Rainfall (mm)', data: [...ed], backgroundColor: t.rain, borderColor: t.rain, borderWidth: 1, borderRadius: 4 }]
+      datasets: [{ label: 'Rainfall (mm/hr)', data: [...ed], backgroundColor: t.rain, borderColor: t.rain, borderWidth: 1, borderRadius: 4 }]
     },
-    options: { ...baseOpts }
+    options: {
+      ...baseOpts,
+      scales: {
+        ...baseOpts.scales,
+        y: { ...baseOpts.scales.y, beginAtZero: true, suggestedMax: th.rain.danger + 5 }
+      },
+      plugins: {
+        ...baseOpts.plugins,
+        sgThresholds: {
+          lines: [
+            { value: th.rain.caution, token: '--caution-accent', fallback: '#eab308', label: `L2 ${th.rain.caution}mm` },
+            { value: th.rain.warning, token: '--warn-accent',    fallback: '#f97316', label: `L3 ${th.rain.warning}mm` },
+            { value: th.rain.danger,  token: '--danger-accent',  fallback: '#dc2626', label: `L4 ${th.rain.danger}mm` },
+          ]
+        }
+      }
+    }
   });
 
   soilChart = new Chart(soilEl, {
     type: 'line',
+    plugins: [thresholdLinesPlugin],
     data: {
       labels: [...el],
       datasets: [{ label: 'Soil Moisture (%)', data: [...ed], borderColor: t.soil, backgroundColor: t.soilBg, borderWidth: 2.5, pointRadius: 3, tension: 0.4, fill: true }]
     },
-    options: { ...baseOpts }
+    options: {
+      ...baseOpts,
+      scales: {
+        ...baseOpts.scales,
+        y: { ...baseOpts.scales.y, beginAtZero: true, suggestedMax: 100 }
+      },
+      plugins: {
+        ...baseOpts.plugins,
+        sgThresholds: {
+          lines: [
+            { value: th.soil.caution, token: '--caution-accent', fallback: '#eab308', label: `L2 ${th.soil.caution}%` },
+            { value: th.soil.warning, token: '--warn-accent',    fallback: '#f97316', label: `L3 ${th.soil.warning}%` },
+            { value: th.soil.danger,  token: '--danger-accent',  fallback: '#dc2626', label: `L4 ${th.soil.danger}%` },
+          ]
+        }
+      }
+    }
   });
 }
 
@@ -138,6 +238,7 @@ function updateChartsFromHistory(data) {
   const rData  = data.map(d => parseFloat(d.rainfall));
   const sData  = data.map(d => parseFloat(d.soil_moisture));
   lastRainData = rData;
+  lastHistoryStatuses = data.map(d => d.status || 'SAFE');
 
   tempChart.data.labels = labels;
   tempChart.data.datasets[0].data = tData;
