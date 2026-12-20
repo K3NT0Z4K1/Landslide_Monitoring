@@ -1067,6 +1067,259 @@ body.has-collapsed-sidebar .main { margin-left: 72px; }
 }
 
 /* ============================================================
+   TOPBAR USER CHIP & ALERT BANNER DETAILS
+============================================================ */
+.topbar-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  max-width: 210px;
+}
+
+.topbar-user__avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+.topbar-user__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ok-bg);
+  color: var(--ok);
+  flex-shrink: 0;
+}
+
+.topbar-user__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alert-banner__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.alert-banner__action {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.92;
+}
+
+/* ============================================================
+   RISK-BASED CLASSIFICATION PAGE (Slide-style 4-card reference)
+============================================================ */
+.risk-levels-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1180px) {
+  .risk-levels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .risk-levels-grid { grid-template-columns: 1fr; }
+}
+
+.risk-level-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-level-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+}
+
+.risk-level-card.ok-card::before      { background: var(--ok-accent); }
+.risk-level-card.caution-card::before { background: var(--caution-accent); }
+.risk-level-card.warn-card::before    { background: var(--warn-accent); }
+.risk-level-card.danger-card::before  { background: var(--danger-accent); }
+
+.risk-level-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.risk-level-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+
+.risk-level-card.ok-card      .risk-level-num { background: var(--ok-bg);      color: var(--ok);      border-color: var(--ok-border); }
+.risk-level-card.caution-card .risk-level-num { background: var(--caution-bg); color: var(--caution); border-color: var(--caution-border); }
+.risk-level-card.warn-card    .risk-level-num { background: var(--warn-bg);    color: var(--warn);    border-color: var(--warn-border); }
+.risk-level-card.danger-card  .risk-level-num { background: var(--danger-bg);  color: var(--danger);  border-color: var(--danger-border); }
+
+.risk-level-titles { min-width: 0; flex: 1; }
+.risk-level-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.risk-level-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.risk-level-desc {
+  font-size: 13.5px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.risk-level-box {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 11px 13px;
+  font-size: 12.5px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.risk-level-box strong {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.draft-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  background: var(--caution-bg);
+  color: var(--caution);
+  border: 1px solid var(--caution-border);
+}
+
+.disclaimer-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--t400);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+/* ============================================================
+   USER MANAGEMENT FORM (Admin-only)
+============================================================ */
+.user-form-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 140px auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.user-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.user-field input,
+.user-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+}
+
+.user-field input:focus-visible,
+.user-field select:focus-visible {
+  outline: 2px solid var(--t400);
+  outline-offset: 1px;
+}
+
+.btn-primary-sm {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(25, 212, 190, 0.35);
+  background: var(--t700);
+  color: var(--t50);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-primary-sm:hover { background: var(--t500); }
+.btn-primary-sm:focus-visible { outline: 2px solid var(--t400); outline-offset: 2px; }
+
+@media (max-width: 820px) {
+  .user-form-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
    ANIMATIONS & SCROLLBAR
 ============================================================ */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
