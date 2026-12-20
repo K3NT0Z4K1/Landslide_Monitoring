@@ -34,20 +34,21 @@ $active_page   = 'alerts';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>Alert History — SlopeGuard</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Alert History &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/style.css" as="style">
-  <link rel="preload" href="../assets/img/icons/sprite.svg" as="image" type="image/svg+xml">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/shell.js" defer></script>
 </head>
 
@@ -59,19 +60,16 @@ $active_page   = 'alerts';
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
+          <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Alert History</h1>
         <p>All recorded caution, warning, and danger events &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+          <?= icon('ui-clock', 16) ?>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
-        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-        </button>
         <?= sg_render_topbar_user() ?>
       </div>
     </header>
@@ -87,7 +85,7 @@ $active_page   = 'alerts';
         <div class="alert-sum-divider" aria-hidden="true"></div>
         <div class="alert-sum-item">
           <div class="alert-sum-num caution">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-caution"></use></svg>
+            <?= icon('status-caution', 20) ?>
             <?= number_format($counts['caution_count'] ?? 0) ?>
           </div>
           <div class="alert-sum-lbl">Level 2 &middot; Moderate</div>
@@ -95,7 +93,7 @@ $active_page   = 'alerts';
         <div class="alert-sum-divider" aria-hidden="true"></div>
         <div class="alert-sum-item">
           <div class="alert-sum-num warn">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
+            <?= icon('status-warning', 20) ?>
             <?= number_format($counts['warning_count'] ?? 0) ?>
           </div>
           <div class="alert-sum-lbl">Level 3 &middot; High</div>
@@ -103,7 +101,7 @@ $active_page   = 'alerts';
         <div class="alert-sum-divider" aria-hidden="true"></div>
         <div class="alert-sum-item">
           <div class="alert-sum-num danger">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+            <?= icon('status-danger', 20) ?>
             <?= number_format($counts['danger_count'] ?? 0) ?>
           </div>
           <div class="alert-sum-lbl">Level 4 &middot; Severe</div>
@@ -114,14 +112,14 @@ $active_page   = 'alerts';
       <section class="panel" aria-label="Alert events table">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-alerts"></use></svg>
+            <?= icon('nav-alerts', 18) ?>
             All Alert Events
           </div>
           <span class="panel-badge teal">Last 200 entries</span>
         </div>
         <?php if ($alertHistory->num_rows === 0): ?>
           <div class="empty-state">
-            <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
+            <?= icon('status-safe', 72, ['lazy' => true]) ?>
             <p>No alerts recorded yet &mdash; all readings have been safe.</p>
           </div>
         <?php else: ?>
@@ -148,7 +146,7 @@ $active_page   = 'alerts';
                   <td data-label="Rainfall (mm)"><?= htmlspecialchars($row['rainfall']) ?></td>
                   <td data-label="Status">
                     <span class="badge <?= $sm['badge'] ?>" title="Internal code: <?= htmlspecialchars($s) ?>">
-                      <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $sm['icon'] ?>"></use></svg>
+                      <?= icon($sm['icon'], 16) ?>
                       <?= htmlspecialchars($sm['badge_label']) ?>
                     </span>
                   </td>
