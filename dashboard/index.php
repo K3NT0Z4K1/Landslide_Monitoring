@@ -28,11 +28,13 @@ $stInfo      = sg_status_meta($status);
 $alert_class = $stInfo['cls'];
 $alert_icon  = $stInfo['icon'];
 $alert_msg   = $stInfo['msg'];
+$alert_act   = $stInfo['action'];
+$thresholds  = sg_risk_config()['thresholds'];
 
-$soilCardCls = $soil >= 80 ? 'danger-card' : ($soil >= 70 ? 'warn-card' : ($soil >= 55 ? 'caution-card' : 'ok-card'));
-$soilValCls  = $soil >= 80 ? 'danger'      : ($soil >= 70 ? 'warn'      : ($soil >= 55 ? 'caution'      : 'ok'));
-$rainCardCls = $rain >= 30 ? 'danger-card' : ($rain >= 15 ? 'warn-card' : ($rain >= 7.5 ? 'caution-card' : 'ok-card'));
-$rainValCls  = $rain >= 30 ? 'danger'      : ($rain >= 15 ? 'warn'      : ($rain >= 7.5 ? 'caution'      : 'ok'));
+$soilCardCls = $soil >= $thresholds['soil']['danger'] ? 'danger-card' : ($soil >= $thresholds['soil']['warning'] ? 'warn-card' : ($soil >= $thresholds['soil']['caution'] ? 'caution-card' : 'ok-card'));
+$soilValCls  = $soil >= $thresholds['soil']['danger'] ? 'danger'      : ($soil >= $thresholds['soil']['warning'] ? 'warn'      : ($soil >= $thresholds['soil']['caution'] ? 'caution'      : 'ok'));
+$rainCardCls = $rain >= $thresholds['rain']['danger'] ? 'danger-card' : ($rain >= $thresholds['rain']['warning'] ? 'warn-card' : ($rain >= $thresholds['rain']['caution'] ? 'caution-card' : 'ok-card'));
+$rainValCls  = $rain >= $thresholds['rain']['danger'] ? 'danger'      : ($rain >= $thresholds['rain']['warning'] ? 'warn'      : ($rain >= $thresholds['rain']['caution'] ? 'caution'      : 'ok'));
 
 $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B", 3 => "Node 3 — Lower Slope C"];
 ?>
@@ -56,6 +58,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="../assets/js/theme.js"></script>
+  <?= sg_render_risk_meta_script() ?>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="../assets/js/shell.js" defer></script>
   <script src="../assets/js/charts.js" defer></script>
@@ -92,13 +95,17 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
           <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
         </button>
+        <?= sg_render_topbar_user() ?>
       </div>
     </header>
 
     <div class="alert-banner <?= $alert_class ?> fade-in" id="alertBanner" role="status" aria-live="polite">
       <span class="alert-pulse" aria-hidden="true"></span>
       <svg class="icon icon-md" aria-hidden="true"><use id="alertBannerIcon" href="../assets/img/icons/sprite.svg#<?= $alert_icon ?>"></use></svg>
-      <div><strong id="alertBannerStatus"><?= $status ?></strong> &mdash; <span id="alertBannerMsg"><?= $alert_msg ?></span></div>
+      <div class="alert-banner__body">
+        <div><strong id="alertBannerStatus"><?= htmlspecialchars($stInfo['badge_label']) ?></strong> &mdash; <span id="alertBannerMsg"><?= htmlspecialchars($alert_msg) ?></span></div>
+        <div class="alert-banner__action" id="alertBannerAction"><?= htmlspecialchars($alert_act) ?></div>
+      </div>
     </div>
 
     <main class="page-content">
@@ -150,7 +157,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             </div>
             <div class="stat-value risk <?= $stInfo['val'] ?>" id="riskWrap">
               <svg class="icon icon-md" aria-hidden="true"><use id="riskIcon" href="../assets/img/icons/sprite.svg#<?= $alert_icon ?>"></use></svg>
-              <span id="risk"><?= $status ?></span>
+              <span id="risk"><?= htmlspecialchars($stInfo['badge_label']) ?></span>
             </div>
             <div class="stat-unit"><?= $node_labels[$node] ?></div>
           </div>
@@ -317,9 +324,9 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                     <td data-label="Soil (%)"><?= htmlspecialchars($row['soil_moisture']) ?></td>
                     <td data-label="Rainfall (mm)"><?= htmlspecialchars($row['rainfall']) ?></td>
                     <td data-label="Status">
-                      <span class="badge <?= $rm['badge'] ?>">
+                      <span class="badge <?= $rm['badge'] ?>" title="Internal code: <?= htmlspecialchars($s) ?>">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $rm['icon'] ?>"></use></svg>
-                        <?= htmlspecialchars($s) ?>
+                        <?= htmlspecialchars($rm['badge_label']) ?>
                       </span>
                     </td>
                   </tr>
@@ -329,10 +336,15 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
           </table>
         </div>
         <div class="level-guide">
-          <div class="level-item"><div class="level-dot safe" aria-hidden="true"></div> Safe &mdash; soil &lt;55%, rain &lt;7.5 mm</div>
-          <div class="level-item"><div class="level-dot caution" aria-hidden="true"></div> Caution &mdash; soil &ge;55%, rain &ge;7.5 mm</div>
-          <div class="level-item"><div class="level-dot warning" aria-hidden="true"></div> Warning &mdash; soil &ge;70%, rain &ge;15 mm</div>
-          <div class="level-item"><div class="level-dot danger" aria-hidden="true"></div> Danger &mdash; soil &ge;80%, rain &ge;30 mm</div>
+          <?php foreach (sg_risk_levels() as $lvl): ?>
+            <div class="level-item">
+              <span class="badge <?= htmlspecialchars($lvl['badge_class']) ?>">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= htmlspecialchars($lvl['icon']) ?>"></use></svg>
+                <?= htmlspecialchars($lvl['badge_label']) ?>
+              </span>
+            </div>
+          <?php endforeach; ?>
+          <a href="risk_levels.php?node=<?= (int)$node ?>" style="margin-left:auto;font-size:12px;color:var(--ok);font-weight:500;">View full classification &amp; thresholds &rarr;</a>
         </div>
       </section>
 
@@ -340,15 +352,14 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
   </div>
 
   <script>
-    const NODE_ID = <?= (int)$node ?>;
-    const SPRITE  = '../assets/img/icons/sprite.svg';
+    const NODE_ID   = <?= (int)$node ?>;
+    const SPRITE    = '../assets/img/icons/sprite.svg';
+    const RISK_META = window.SLOPEGUARD_RISK_META || { by_code: {}, levels: {}, thresholds: { soil: { caution: 55, warning: 70, danger: 80 }, rain: { caution: 7.5, warning: 15, danger: 30 } } };
 
-    const STATUS_META = {
-      DANGER:  { cls: 'danger',  card: 'danger-card',  val: 'danger',  badge: 'danger',  icon: 'status-danger',  msg: 'Imminent landslide conditions detected. Evacuate at-risk zones immediately.' },
-      WARNING: { cls: 'warning', card: 'warn-card',    val: 'warn',    badge: 'warning', icon: 'status-warning', msg: 'Elevated soil moisture and rainfall detected. Monitor closely.' },
-      CAUTION: { cls: 'caution', card: 'caution-card', val: 'caution', badge: 'caution', icon: 'status-caution', msg: 'Moderate moisture or rainfall uptick detected. Stay alert.' },
-      SAFE:    { cls: 'normal',  card: 'ok-card',      val: 'ok',      badge: 'normal',  icon: 'status-safe',    msg: 'All sensor readings are within safe thresholds.' },
-    };
+    function metaForStatus(status) {
+      const key = String(status || 'SAFE').toUpperCase();
+      return RISK_META.by_code[key] || RISK_META.levels[1];
+    }
 
     function escapeHtml(val) {
       return String(val ?? '')
@@ -361,37 +372,39 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       const soil   = parseFloat(d.soil_moisture);
       const rain   = parseFloat(d.rainfall);
       const status = d.status || 'SAFE';
-      const meta   = STATUS_META[status] || STATUS_META.SAFE;
+      const meta   = metaForStatus(status);
+      const th     = RISK_META.thresholds;
 
       document.getElementById('temp').textContent     = parseFloat(d.temperature).toFixed(1);
       document.getElementById('humidity').textContent = parseFloat(d.humidity).toFixed(1);
       document.getElementById('soil').textContent     = d.soil_moisture;
       document.getElementById('rain').textContent     = rain.toFixed(2);
-      document.getElementById('risk').textContent     = status;
+      document.getElementById('risk').textContent     = meta.badge_label;
 
-      /* Update Soil card & value classes (unified firmware thresholds) */
+      /* Update Soil card & value classes (thresholds from single source of truth) */
       const soilCard = document.getElementById('soilCard');
       const soilEl   = document.getElementById('soil');
-      soilCard.className = 'stat-card ' + (soil >= 80 ? 'danger-card' : soil >= 70 ? 'warn-card' : soil >= 55 ? 'caution-card' : 'ok-card');
-      soilEl.className   = 'stat-value ' + (soil >= 80 ? 'danger' : soil >= 70 ? 'warn' : soil >= 55 ? 'caution' : 'ok');
+      soilCard.className = 'stat-card ' + (soil >= th.soil.danger ? 'danger-card' : soil >= th.soil.warning ? 'warn-card' : soil >= th.soil.caution ? 'caution-card' : 'ok-card');
+      soilEl.className   = 'stat-value ' + (soil >= th.soil.danger ? 'danger' : soil >= th.soil.warning ? 'warn' : soil >= th.soil.caution ? 'caution' : 'ok');
 
       /* Update Rain card & value classes */
       const rainCard = document.getElementById('rainCard');
       const rainEl   = document.getElementById('rain');
-      rainCard.className = 'stat-card ' + (rain >= 30 ? 'danger-card' : rain >= 15 ? 'warn-card' : rain >= 7.5 ? 'caution-card' : 'ok-card');
-      rainEl.className   = 'stat-value ' + (rain >= 30 ? 'danger' : rain >= 15 ? 'warn' : rain >= 7.5 ? 'caution' : 'ok');
+      rainCard.className = 'stat-card ' + (rain >= th.rain.danger ? 'danger-card' : rain >= th.rain.warning ? 'warn-card' : rain >= th.rain.caution ? 'caution-card' : 'ok-card');
+      rainEl.className   = 'stat-value ' + (rain >= th.rain.danger ? 'danger' : rain >= th.rain.warning ? 'warn' : rain >= th.rain.caution ? 'caution' : 'ok');
 
       /* Update Risk card & icon */
-      document.getElementById('riskCard').className = 'stat-card ' + meta.card;
-      document.getElementById('riskWrap').className = 'stat-value risk ' + meta.val;
+      document.getElementById('riskCard').className = 'stat-card ' + meta.card_class;
+      document.getElementById('riskWrap').className = 'stat-value risk ' + meta.val_class;
       document.getElementById('riskIcon').setAttribute('href', `${SPRITE}#${meta.icon}`);
 
       /* Update Alert Banner */
       const banner = document.getElementById('alertBanner');
-      banner.className = `alert-banner ${meta.cls}`;
+      banner.className = `alert-banner ${meta.css_class}`;
       document.getElementById('alertBannerIcon').setAttribute('href', `${SPRITE}#${meta.icon}`);
-      document.getElementById('alertBannerStatus').textContent = status;
-      document.getElementById('alertBannerMsg').textContent = meta.msg;
+      document.getElementById('alertBannerStatus').textContent = meta.badge_label;
+      document.getElementById('alertBannerMsg').textContent = meta.description;
+      document.getElementById('alertBannerAction').textContent = meta.action_draft;
     }
 
     function updateReadingsTable(history) {
@@ -405,7 +418,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       const recent10 = history.slice(-10).reverse();
       tbody.innerHTML = recent10.map(r => {
         const s = r.status || 'SAFE';
-        const m = STATUS_META[s] || STATUS_META.SAFE;
+        const m = metaForStatus(s);
         return `
           <tr>
             <td class="mono" data-label="Date &amp; Time">${escapeHtml(r.datetime)}</td>
@@ -414,9 +427,9 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             <td data-label="Soil (%)">${escapeHtml(r.soil_moisture)}</td>
             <td data-label="Rainfall (mm)">${escapeHtml(r.rainfall)}</td>
             <td data-label="Status">
-              <span class="badge ${m.badge}">
+              <span class="badge ${m.badge_class}" title="Internal code: ${escapeHtml(s)}">
                 <svg class="icon icon-sm" aria-hidden="true"><use href="${SPRITE}#${m.icon}"></use></svg>
-                ${escapeHtml(s)}
+                ${escapeHtml(m.badge_label)}
               </span>
             </td>
           </tr>`;
@@ -466,6 +479,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       const s    = row.soil_moisture;
       const r    = parseFloat(row.rainfall).toFixed(2);
       const st   = row.status;
+      const meta = metaForStatus(st);
       const rssi = (row.rssi !== null && row.rssi !== undefined && row.rssi !== '') ? row.rssi : 'N/A';
       const raw  = row.raw_packet || `${row.node_id},${t},${h},${s},${r},${st}`;
       const stCls = st === 'DANGER' ? 'danger' : (st === 'WARNING' ? 'warn' : (st === 'CAUTION' ? 'caution' : 'safe'));
@@ -478,7 +492,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         { cls: 'field', txt: `Humidity : ${h} %` },
         { cls: 'field', txt: `Soil     : ${s}%` },
         { cls: 'field', txt: `Rain     : ${r} mm` },
-        { cls: stCls,   txt: `Status   : ${st}` },
+        { cls: stCls,   txt: `Status   : ${meta.badge_label} (${st})` },
         { cls: 'sys',   txt: 'Sending to server...' },
         { cls: 'ok',    txt: 'HTTP Response : 200' },
         { cls: 'ok',    txt: 'Server reply  : OK' },
@@ -539,7 +553,13 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
     function pollDashboardState(force) {
       if (document.hidden && !force) return;
       fetch(`../api/get_dashboard_state.php?node=${NODE_ID}&after_id=${serialLastId}&history_limit=20`)
-        .then(r => r.json())
+        .then(r => {
+          if (r.status === 401) {
+            window.location.href = '../auth/login.php?expired=1';
+            return null;
+          }
+          return r.json();
+        })
         .then(state => {
           if (!state || state.error) return;
           if (state.latest) applyLiveCards(state.latest);
