@@ -72,6 +72,7 @@ $active_page   = 'alerts';
         <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
           <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
         </button>
+        <?= sg_render_topbar_user() ?>
       </div>
     </header>
 
@@ -89,7 +90,7 @@ $active_page   = 'alerts';
             <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-caution"></use></svg>
             <?= number_format($counts['caution_count'] ?? 0) ?>
           </div>
-          <div class="alert-sum-lbl">Caution</div>
+          <div class="alert-sum-lbl">Level 2 &middot; Moderate</div>
         </div>
         <div class="alert-sum-divider" aria-hidden="true"></div>
         <div class="alert-sum-item">
@@ -97,7 +98,7 @@ $active_page   = 'alerts';
             <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
             <?= number_format($counts['warning_count'] ?? 0) ?>
           </div>
-          <div class="alert-sum-lbl">Warnings</div>
+          <div class="alert-sum-lbl">Level 3 &middot; High</div>
         </div>
         <div class="alert-sum-divider" aria-hidden="true"></div>
         <div class="alert-sum-item">
@@ -105,7 +106,7 @@ $active_page   = 'alerts';
             <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
             <?= number_format($counts['danger_count'] ?? 0) ?>
           </div>
-          <div class="alert-sum-lbl">Danger Events</div>
+          <div class="alert-sum-lbl">Level 4 &middot; Severe</div>
         </div>
       </section>
 
@@ -146,9 +147,9 @@ $active_page   = 'alerts';
                   <td data-label="Soil (%)"><?= htmlspecialchars($row['soil_moisture']) ?></td>
                   <td data-label="Rainfall (mm)"><?= htmlspecialchars($row['rainfall']) ?></td>
                   <td data-label="Status">
-                    <span class="badge <?= $sm['badge'] ?>">
+                    <span class="badge <?= $sm['badge'] ?>" title="Internal code: <?= htmlspecialchars($s) ?>">
                       <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $sm['icon'] ?>"></use></svg>
-                      <?= htmlspecialchars($s) ?>
+                      <?= htmlspecialchars($sm['badge_label']) ?>
                     </span>
                   </td>
                 </tr>
