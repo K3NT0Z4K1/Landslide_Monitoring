@@ -1,0 +1,258 @@
+/* ============================================================
+   SlopeGuard — Unified Design Tokens
+   Derived from the SlopeGuard brand mark (cyan, mint, blue, deep teal)
+============================================================ */
+
+:root {
+  /* Brand Palette */
+  --t950: #030d0e;
+  --t900: #051414;
+  --t800: #0a2020;
+  --t700: #0d2a2b;
+  --t600: #0e3d3e;
+  --t500: #0e6b6c;
+  --t400: #0e9fa0;
+  --t300: #1ab8a0;
+  --t200: #5dd8c8;
+  --t100: #a8ede6;
+  --t50:  #e0f7f7;
+
+  --cyan-500: #0ccae1;
+  --cyan-400: #19d4be;
+  --blue-500: #13aaee;
+  --blue-600: #0b7b92;
+  --navy-900: #062856;
+
+  /* Light Theme Surfaces & Text */
+  --bg:               #f0f5f5;
+  --surface:          #ffffff;
+  --surface2:         #f4fafa;
+  --surface-elevated: #ffffff;
+
+  --border:  rgba(14, 159, 160, 0.18);
+  --border2: rgba(14, 159, 160, 0.10);
+
+  --text:       #051414;
+  --text2:      #0e3d3e;
+  --muted:      #356c6d;
+  --muted-soft: #4a8a8b;
+  --placeholder:#6a9a9b;
+
+  /* Status Colors (Light) — WCAG AA contrast on tinted backgrounds */
+  --ok:             #0b6e6f;
+  --ok-accent:      #10b981;
+  --ok-bg:          #e0f7f7;
+  --ok-border:      rgba(14, 159, 160, 0.30);
+
+  --caution:        #a16207;
+  --caution-accent: #eab308;
+  --caution-bg:     #fefce8;
+  --caution-border: rgba(234, 179, 8, 0.38);
+
+  --warn:           #c2410c;
+  --warn-accent:    #f97316;
+  --warn-bg:        #fff7ed;
+  --warn-border:    rgba(249, 115, 22, 0.34);
+
+  --danger:         #b91c1c;
+  --danger-accent:  #dc2626;
+  --danger-bg:      #fef2f2;
+  --danger-border:  rgba(220, 38, 38, 0.30);
+
+  --offline:        #4b5563;
+  --offline-accent: #6b7280;
+  --offline-bg:     #f3f4f6;
+  --offline-border: rgba(107, 114, 128, 0.30);
+
+  /* Chart Tokens */
+  --chart-temp:    #dc2626;
+  --chart-temp-bg: rgba(220, 38, 38, 0.08);
+  --chart-hum:     #13aaee;
+  --chart-hum-bg:  rgba(19, 170, 238, 0.08);
+  --chart-rain:    #0b7b92;
+  --chart-soil:    #0e9fa0;
+  --chart-soil-bg: rgba(14, 159, 160, 0.10);
+  --chart-grid:    rgba(14, 159, 160, 0.09);
+  --chart-tick:    #356c6d;
+  --chart-tip-bg:  rgba(5, 20, 20, 0.94);
+  --chart-tip-txt: #e0f7f7;
+
+  /* Serial Monitor Terminal Tokens */
+  --term-chrome:  #131f1f;
+  --term-toolbar: #182828;
+  --term-bg:      #0c1818;
+  --term-bg2:     #0a1414;
+  --term-border:  #1e3333;
+  --term-border2: #253535;
+  --term-text:    #c8e6e6;
+  --term-field:   #a8d4d4;
+  --term-recv:    #7ecfcf;
+  --term-muted:   #6fa5a6;
+  --term-sep:     #2c5252;
+  --term-green:   #1ab8a0;
+  --term-yellow:  #facc15;
+  --term-amber:   #fb923c;
+  --term-red:     #f87171;
+  --term-blue:    #38bdf8;
+  --term-sys:     #669e9e;
+
+  /* Typography */
+  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing Scale */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+
+  /* Radii */
+  --r-sm:   6px;
+  --r:      10px;
+  --r-lg:   16px;
+  --r-pill: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(5, 20, 20, 0.07), 0 1px 2px rgba(5, 20, 20, 0.04);
+  --shadow:    0 6px 20px rgba(5, 20, 20, 0.09);
+  --shadow-lg: 0 16px 40px rgba(5, 20, 20, 0.16);
+
+  /* Z-index Scale */
+  --z-base:         1;
+  --z-sticky:       50;
+  --z-map-pane:     200;
+  --z-map-overlay:  300;
+  --z-map-marker:   350;
+  --z-map-tooltip:  380;
+  --z-map-popup:    390;
+  --z-map-controls: 400;
+  --z-backdrop:     1000;
+  --z-sidebar:      1001;
+  --z-modal:        1100;
+
+  /* Motion */
+  --ease:   cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-med:  250ms;
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   DARK THEME
+   Applied explicitly via [data-theme="dark"] or automatically
+   via prefers-color-scheme when user hasn't picked light
+============================================================ */
+[data-theme="dark"] {
+  --bg:               #071314;
+  --surface:          #0c1d1e;
+  --surface2:         #112729;
+  --surface-elevated: #153033;
+
+  --border:  rgba(25, 212, 190, 0.20);
+  --border2: rgba(25, 212, 190, 0.11);
+
+  --text:       #e4f7f7;
+  --text2:      #b4e2e2;
+  --muted:      #7ab8b9;
+  --muted-soft: #639fa0;
+  --placeholder:#5c8e90;
+
+  --ok:             #2dd4bf;
+  --ok-accent:      #1ab8a0;
+  --ok-bg:          rgba(26, 184, 160, 0.14);
+  --ok-border:      rgba(45, 212, 191, 0.32);
+
+  --caution:        #fde047;
+  --caution-accent: #eab308;
+  --caution-bg:     rgba(234, 179, 8, 0.14);
+  --caution-border: rgba(250, 204, 21, 0.34);
+
+  --warn:           #fdba74;
+  --warn-accent:    #f97316;
+  --warn-bg:        rgba(249, 115, 22, 0.15);
+  --warn-border:    rgba(251, 146, 60, 0.34);
+
+  --danger:         #fca5a5;
+  --danger-accent:  #ef4444;
+  --danger-bg:      rgba(239, 68, 68, 0.16);
+  --danger-border:  rgba(248, 113, 113, 0.36);
+
+  --offline:        #cbd5e1;
+  --offline-accent: #94a3b8;
+  --offline-bg:     rgba(148, 163, 184, 0.14);
+  --offline-border: rgba(148, 163, 184, 0.30);
+
+  --chart-temp:    #f87171;
+  --chart-temp-bg: rgba(248, 113, 113, 0.12);
+  --chart-hum:     #38bdf8;
+  --chart-hum-bg:  rgba(56, 189, 248, 0.10);
+  --chart-rain:    #19d4be;
+  --chart-soil:    #2dd4bf;
+  --chart-soil-bg: rgba(45, 212, 191, 0.12);
+  --chart-grid:    rgba(25, 212, 190, 0.10);
+  --chart-tick:    #7ab8b9;
+  --chart-tip-bg:  rgba(5, 16, 17, 0.96);
+  --chart-tip-txt: #e4f7f7;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow:    0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:               #071314;
+    --surface:          #0c1d1e;
+    --surface2:         #112729;
+    --surface-elevated: #153033;
+    --border:  rgba(25, 212, 190, 0.20);
+    --border2: rgba(25, 212, 190, 0.11);
+    --text:       #e4f7f7;
+    --text2:      #b4e2e2;
+    --muted:      #7ab8b9;
+    --muted-soft: #639fa0;
+    --placeholder:#5c8e90;
+    --ok:             #2dd4bf;
+    --ok-accent:      #1ab8a0;
+    --ok-bg:          rgba(26, 184, 160, 0.14);
+    --ok-border:      rgba(45, 212, 191, 0.32);
+    --caution:        #fde047;
+    --caution-accent: #eab308;
+    --caution-bg:     rgba(234, 179, 8, 0.14);
+    --caution-border: rgba(250, 204, 21, 0.34);
+    --warn:           #fdba74;
+    --warn-accent:    #f97316;
+    --warn-bg:        rgba(249, 115, 22, 0.15);
+    --warn-border:    rgba(251, 146, 60, 0.34);
+    --danger:         #fca5a5;
+    --danger-accent:  #ef4444;
+    --danger-bg:      rgba(239, 68, 68, 0.16);
+    --danger-border:  rgba(248, 113, 113, 0.36);
+    --offline:        #cbd5e1;
+    --offline-accent: #94a3b8;
+    --offline-bg:     rgba(148, 163, 184, 0.14);
+    --offline-border: rgba(148, 163, 184, 0.30);
+    --chart-temp:    #f87171;
+    --chart-temp-bg: rgba(248, 113, 113, 0.12);
+    --chart-hum:     #38bdf8;
+    --chart-hum-bg:  rgba(56, 189, 248, 0.10);
+    --chart-rain:    #19d4be;
+    --chart-soil:    #2dd4bf;
+    --chart-soil-bg: rgba(45, 212, 191, 0.12);
+    --chart-grid:    rgba(25, 212, 190, 0.10);
+    --chart-tick:    #7ab8b9;
+    --chart-tip-bg:  rgba(5, 16, 17, 0.96);
+    --chart-tip-txt: #e4f7f7;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow:    0 8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+}
