@@ -19,7 +19,10 @@
  * ]
  */
 
+define('SG_API_AUTH', true);
+require_once "../auth/auth_check.php";
 require_once "../config/db.php";
+require_once "../includes/helpers.php";
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -60,11 +63,11 @@ foreach ($runs as $run) {
     ? $run['end_time']
     : $run['end_time'] . '–' . $run['start_time'];
 
-  $out[] = [
+  $out[] = sg_enrich_risk_row([
     'status'     => $run['status'],
     'count'      => $run['count'],
     'time_range' => $range,
-  ];
+  ], 'status');
 }
 
 echo json_encode(array_slice($out, 0, 10));
