@@ -4,7 +4,10 @@
    Used by: map.js
 ============================================================ */
 
+define('SG_API_AUTH', true);
+require_once "../auth/auth_check.php";
 include "../config/db.php";
+require_once "../includes/helpers.php";
 header("Content-Type: application/json");
 
 $result = $conn->query("
@@ -22,7 +25,7 @@ $result = $conn->query("
 
 $nodes = [];
 while ($row = $result->fetch_assoc()) {
-  $nodes[] = $row;
+  $nodes[] = sg_enrich_risk_row($row, 'alert');
 }
 
 echo json_encode($nodes);
