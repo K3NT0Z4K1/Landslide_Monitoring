@@ -6,6 +6,13 @@
    Method: POST
    Fields: node_id, temperature, humidity, soil_moisture,
            rainfall, status, rssi, raw_packet
+
+   NOTE: Intentionally has NO session/Google auth so Master_Node.ino
+   can POST directly. Optional future hardening (OFF by default):
+     In config/secrets.php define('INGEST_SHARED_SECRET', '...');
+     and require header 'X-SlopeGuard-Key' only after flashing
+     http.addHeader("X-SlopeGuard-Key", INGEST_SHARED_SECRET)
+     into Master_Node.ino.
 ============================================================ */
 
 include "../config/db.php";
