@@ -30,6 +30,7 @@ $active_page   = 'map';
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="../assets/js/theme.js"></script>
+  <?= sg_render_risk_meta_script() ?>
   <script src="../assets/js/shell.js" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="../assets/js/map.js" defer></script>
@@ -56,6 +57,7 @@ $active_page   = 'map';
         <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
           <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
         </button>
+        <?= sg_render_topbar_user() ?>
       </div>
     </header>
 
