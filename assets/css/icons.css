@@ -1,11 +1,27 @@
-/* SlopeGuard — Shared Icon & Brand Wordmark Styles */
+/* SlopeGuard — Shared Icon & Brand Wordmark Styles (3D >=32px, Flat <32px) */
+.icon,
+.sg-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+}
+
+.sg-icon--flat {
+  fill: none;
+  stroke: currentColor;
+}
+
+.sg-icon--3d img {
+  display: block;
+  object-fit: contain;
+}
+
 .icon {
-  display: inline-block;
   width: 1.125em;
   height: 1.125em;
-  vertical-align: -0.18em;
   fill: currentColor;
-  flex-shrink: 0;
 }
 
 .icon-sm  { width: 16px; height: 16px; }
@@ -39,14 +55,16 @@
   display: none;
 }
 
-.sg-brand__mark {
+.sg-brand__mark,
+.sg-brand__mark img {
   width: 36px;
   height: 36px;
   flex-shrink: 0;
   display: block;
 }
 
-.sg-brand--lg .sg-brand__mark {
+.sg-brand--lg .sg-brand__mark,
+.sg-brand--lg .sg-brand__mark img {
   width: 56px;
   height: 56px;
 }
@@ -78,12 +96,11 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--t400, #0e9fa0);
-  margin-top: 3px;
+  margin-top: 2px;
   line-height: 1.25;
 }
 
 .sg-brand--lg .sg-brand__tagline {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  margin-top: 5px;
+  font-size: 12px;
+  margin-top: 4px;
 }
