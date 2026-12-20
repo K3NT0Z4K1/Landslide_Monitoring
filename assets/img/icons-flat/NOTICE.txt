@@ -1,0 +1,4 @@
+SlopeGuard Flat Fallback Icons (assets/img/icons-flat/)
+License: MIT (Original project-authored 24x24 geometric stroke SVGs for SlopeGuard, using currentColor).
+No third-party CDN or runtime asset dependencies.
+Icons included: action-clear, action-download, action-export, action-pause, action-play, nav-alerts, nav-dashboard, nav-logout, nav-map, nav-serial, nav-summary, sensor-humidity, sensor-node, sensor-rain, sensor-signal, sensor-soil, sensor-temperature, status-caution, status-danger, status-gateway, status-offline, status-safe, status-warning, ui-buzzer, ui-clock, ui-lock, ui-menu, ui-refresh, ui-sms, ui-user
