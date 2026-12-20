@@ -1,21 +1,19 @@
 <?php
 require_once "../auth/auth_check.php";
 require_once "../config/db.php";
+require_once "../includes/helpers.php";
 
 $node = isset($_GET['node']) ? (int)$_GET['node'] : 1;
 if ($node < 1 || $node > 3) $node = 1;
 
-/* Alert counts for sidebar badge */
-$counts = $conn->query("SELECT COUNT(*) AS total FROM alert_history")->fetch_assoc();
-$unread_alerts = $counts['total'] ?? 0;
+$unread_alerts = sg_recent_alert_count($conn);
 
-/* -----------------------------------------------
-   Per-node reading stats
------------------------------------------------ */
+/* Per-node reading stats */
 $statsStmt = $conn->prepare("
   SELECT
     COUNT(*)                         AS total,
     SUM(status = 'SAFE')             AS safe_count,
+    SUM(status = 'CAUTION')          AS caution_count,
     SUM(status = 'WARNING')          AS warn_count,
     SUM(status = 'DANGER')           AS danger_count,
     ROUND(AVG(temperature), 2)       AS avg_temp,
@@ -31,21 +29,18 @@ $statsStmt->bind_param("i", $node);
 $statsStmt->execute();
 $stats = $statsStmt->get_result()->fetch_assoc();
 
-/* -----------------------------------------------
-   Last 100 readings for run-length digest
------------------------------------------------ */
+/* Last 100 readings for run-length digest */
 $runStmt = $conn->prepare("
   SELECT status, created_at
   FROM sensor_readings
   WHERE node_id = ?
-  ORDER BY created_at DESC
+  ORDER BY created_at DESC, id DESC
   LIMIT 100
 ");
 $runStmt->bind_param("i", $node);
 $runStmt->execute();
 $runRows = $runStmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-/* Build runs */
 $runs = [];
 foreach ($runRows as $r) {
   $s = $r['status'];
@@ -58,14 +53,13 @@ foreach ($runRows as $r) {
   }
 }
 
-/* -----------------------------------------------
-   Hourly breakdown — last 12 hours
------------------------------------------------ */
+/* Hourly breakdown — last 12 hours */
 $hourlyStmt = $conn->prepare("
   SELECT
     DATE_FORMAT(created_at, '%Y-%m-%d %H:00:00') AS hour_slot,
     COUNT(*)                     AS total,
     SUM(status = 'SAFE')         AS safe_c,
+    SUM(status = 'CAUTION')      AS caution_c,
     SUM(status = 'WARNING')      AS warn_c,
     SUM(status = 'DANGER')       AS danger_c
   FROM sensor_readings
@@ -86,97 +80,22 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2a2b">
   <title>Readings Summary — SlopeGuard</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preload" href="../assets/css/tokens.css" as="style">
+  <link rel="preload" href="../assets/css/style.css" as="style">
+  <link rel="preload" href="../assets/img/icons/sprite.svg" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    /* ── Sensor Averages grid ── */
-    .summary-averages-grid {
-      display: grid !important;
-      grid-template-columns: repeat(6, 1fr) !important;
-      border-top: 1px solid rgba(14, 159, 160, 0.08);
-    }
-
-    @media (max-width: 1100px) {
-      .summary-averages-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .summary-averages-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-      }
-    }
-
-    .avg-item {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 26px 12px !important;
-      text-align: center !important;
-      border-right: 1px solid rgba(14, 159, 160, 0.08);
-      gap: 0 !important;
-    }
-
-    .avg-item:last-child {
-      border-right: none;
-    }
-
-    .avg-item i {
-      font-size: 22px !important;
-      color: var(--t400, #0e9fa0) !important;
-      display: block !important;
-      margin-bottom: 10px !important;
-    }
-
-    .avg-val {
-      font-size: 20px !important;
-      font-weight: 400 !important;
-      font-family: 'DM Mono', monospace !important;
-      color: #051414 !important;
-      letter-spacing: -0.01em !important;
-      line-height: 1.2 !important;
-    }
-
-    .avg-lbl {
-      font-size: 10.5px !important;
-      color: #4a8a8b !important;
-      margin-top: 5px !important;
-      font-weight: 500 !important;
-      letter-spacing: 0.05em !important;
-      text-transform: uppercase !important;
-    }
-
-    /* ── Hourly bar ── */
-    .hour-bar {
-      display: flex;
-      height: 12px;
-      border-radius: 3px;
-      overflow: hidden;
-      background: rgba(14, 159, 160, 0.08);
-      min-width: 80px;
-    }
-
-    .hour-bar-seg {
-      height: 100%;
-    }
-
-    .hour-bar-seg.safe {
-      background: #0e9fa0;
-    }
-
-    .hour-bar-seg.warn {
-      background: #d97706;
-    }
-
-    .hour-bar-seg.dang {
-      background: #c0392b;
-    }
-  </style>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/shell.js" defer></script>
 </head>
 
 <body>
@@ -184,122 +103,145 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
   <?php $active_page = 'summary';
   require_once "_sidebar.php"; ?>
 
-  <!-- MAIN -->
   <div class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="topbar-hamburger" onclick="toggleSidebar()">
-          <i class='bx bx-menu'></i>
+        <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
         </button>
         <h1>Readings Summary</h1>
         <p><?= $node_labels[$node] ?> &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
-        <div class="topbar-time">
-          <i class='bx bx-time-five'></i>
+        <div class="topbar-time" aria-label="Current local time">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
         <form method="GET" class="node-select-wrap">
-          <i class='bx bx-radio-circle-marked'></i>
-          <select name="node" onchange="this.form.submit()">
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
+          <label for="nodeSelect" class="sr-only">Select sensor node</label>
+          <select id="nodeSelect" name="node" onchange="this.form.submit()">
             <option value="1" <?= $node == 1 ? 'selected' : '' ?>>Node 1</option>
             <option value="2" <?= $node == 2 ? 'selected' : '' ?>>Node 2</option>
             <option value="3" <?= $node == 3 ? 'selected' : '' ?>>Node 3</option>
           </select>
         </form>
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
+          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
+        </button>
       </div>
     </header>
 
-    <div class="page-content">
+    <main class="page-content">
 
       <!-- OVERVIEW STAT CARDS -->
-      <div class="stat-grid">
+      <section class="stat-grid" aria-label="All-time status totals">
         <div class="stat-card">
-          <div class="stat-label"><i class='bx bx-data'></i> Total Readings</div>
+          <div class="stat-label">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            Total Readings
+          </div>
           <div class="stat-value"><?= number_format($stats['total'] ?? 0) ?></div>
           <div class="stat-unit">All-time entries</div>
         </div>
         <div class="stat-card ok-card">
-          <div class="stat-label"><i class='bx bx-check-shield'></i> Safe</div>
+          <div class="stat-label">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
+            Safe
+          </div>
           <div class="stat-value ok"><?= number_format($stats['safe_count'] ?? 0) ?></div>
           <div class="stat-unit">
-            <?php
-            $pct = $stats['total'] > 0 ? round(($stats['safe_count'] / $stats['total']) * 100) : 0;
-            echo $pct . '% of all readings';
-            ?>
+            <?= ($stats['total'] > 0 ? round(($stats['safe_count'] / $stats['total']) * 100) : 0) ?>% of all readings
+          </div>
+        </div>
+        <div class="stat-card caution-card">
+          <div class="stat-label">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-caution"></use></svg>
+            Caution
+          </div>
+          <div class="stat-value caution"><?= number_format($stats['caution_count'] ?? 0) ?></div>
+          <div class="stat-unit">
+            <?= ($stats['total'] > 0 ? round(($stats['caution_count'] / $stats['total']) * 100) : 0) ?>% of all readings
           </div>
         </div>
         <div class="stat-card warn-card">
-          <div class="stat-label"><i class='bx bx-error-circle'></i> Warning</div>
+          <div class="stat-label">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
+            Warning
+          </div>
           <div class="stat-value warn"><?= number_format($stats['warn_count'] ?? 0) ?></div>
           <div class="stat-unit">
-            <?php
-            $pct = $stats['total'] > 0 ? round(($stats['warn_count'] / $stats['total']) * 100) : 0;
-            echo $pct . '% of all readings';
-            ?>
+            <?= ($stats['total'] > 0 ? round(($stats['warn_count'] / $stats['total']) * 100) : 0) ?>% of all readings
           </div>
         </div>
         <div class="stat-card danger-card">
-          <div class="stat-label"><i class='bx bx-error'></i> Danger</div>
+          <div class="stat-label">
+            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+            Danger
+          </div>
           <div class="stat-value danger"><?= number_format($stats['danger_count'] ?? 0) ?></div>
           <div class="stat-unit">
-            <?php
-            $pct = $stats['total'] > 0 ? round(($stats['danger_count'] / $stats['total']) * 100) : 0;
-            echo $pct . '% of all readings';
-            ?>
+            <?= ($stats['total'] > 0 ? round(($stats['danger_count'] / $stats['total']) * 100) : 0) ?>% of all readings
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- AVERAGES ROW -->
-      <div class="panel">
+      <section class="panel" aria-label="Sensor averages">
         <div class="panel-header">
-          <div class="panel-title"><i class='bx bx-stats'></i> Sensor Averages — All Time</div>
+          <div class="panel-title">
+            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            Sensor Averages — All Time
+          </div>
           <span class="panel-badge teal"><?= $node_labels[$node] ?></span>
         </div>
         <div class="summary-averages-grid">
           <div class="avg-item">
-            <i class='bx bx-thermometer'></i>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-temperature"></use></svg>
             <div class="avg-val"><?= $stats['avg_temp'] ?? '--' ?>°C</div>
             <div class="avg-lbl">Avg Temperature</div>
           </div>
           <div class="avg-item">
-            <i class='bx bx-droplet'></i>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-humidity"></use></svg>
             <div class="avg-val"><?= $stats['avg_hum'] ?? '--' ?>%</div>
             <div class="avg-lbl">Avg Humidity</div>
           </div>
           <div class="avg-item">
-            <i class='bx bx-landscape'></i>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-soil"></use></svg>
             <div class="avg-val"><?= $stats['avg_soil'] ?? '--' ?>%</div>
             <div class="avg-lbl">Avg Soil Moisture</div>
           </div>
           <div class="avg-item">
-            <i class='bx bx-cloud-rain'></i>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-rain"></use></svg>
             <div class="avg-val"><?= $stats['avg_rain'] ?? '--' ?> mm</div>
             <div class="avg-lbl">Avg Rainfall</div>
           </div>
           <div class="avg-item">
-            <i class='bx bx-calendar-check'></i>
-            <div class="avg-val mono" style="font-size:13px"><?= $stats['first_reading'] ? date('M d, H:i', strtotime($stats['first_reading'])) : '--' ?></div>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <div class="avg-val avg-val--date mono"><?= $stats['first_reading'] ? date('M d, H:i', strtotime($stats['first_reading'])) : '--' ?></div>
             <div class="avg-lbl">First Reading</div>
           </div>
           <div class="avg-item">
-            <i class='bx bx-calendar'></i>
-            <div class="avg-val mono" style="font-size:13px"><?= $stats['last_reading'] ? date('M d, H:i', strtotime($stats['last_reading'])) : '--' ?></div>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <div class="avg-val avg-val--date mono"><?= $stats['last_reading'] ? date('M d, H:i', strtotime($stats['last_reading'])) : '--' ?></div>
             <div class="avg-lbl">Last Reading</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- STATUS RUN DIGEST -->
-      <div class="panel">
+      <section class="panel" aria-label="Status run digest">
         <div class="panel-header">
-          <div class="panel-title"><i class='bx bx-list-ul'></i> Status Run Digest</div>
+          <div class="panel-title">
+            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            Status Run Digest
+          </div>
           <span class="panel-badge teal">Last 100 readings</span>
         </div>
-        <div class="runs-table-wrap">
+        <div class="table-scroll">
           <?php if (empty($runs)): ?>
-            <div class="empty-state"><i class='bx bx-data'></i>
+            <div class="empty-state">
+              <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
               <p>No readings recorded yet.</p>
             </div>
           <?php else: ?>
@@ -317,66 +259,67 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
               </thead>
               <tbody>
                 <?php foreach ($runs as $i => $run):
-                  $st  = $run['status'];
-                  $bc  = $st === 'DANGER' ? 'danger' : ($st === 'WARNING' ? 'warning' : 'normal');
-                  $icon = $st === 'DANGER' ? 'bx-error' : ($st === 'WARNING' ? 'bx-error-circle' : 'bx-check-circle');
-                  $tFrom = date('H:i:s', strtotime($run['end']));   /* newest = end since rows are DESC */
-                  $tTo   = date('H:i:s', strtotime($run['start'])); /* oldest = start */
-                  /* Duration in seconds */
+                  $st    = $run['status'];
+                  $sm    = sg_status_meta($st);
+                  $tFrom = date('H:i:s', strtotime($run['end']));
+                  $tTo   = date('H:i:s', strtotime($run['start']));
                   $diffSec = abs(strtotime($run['end']) - strtotime($run['start']));
                   $durStr  = $diffSec < 60 ? $diffSec . 's' : floor($diffSec / 60) . 'm ' . ($diffSec % 60) . 's';
-
-                  $desc = '';
-                  if ($st === 'SAFE')    $desc = 'All sensors within safe thresholds.';
-                  if ($st === 'WARNING') $desc = 'Elevated soil moisture or rainfall detected.';
-                  if ($st === 'DANGER')  $desc = 'Critical conditions — immediate attention required.';
                 ?>
                   <tr>
-                    <td class="mono" style="color:var(--muted)"><?= $i + 1 ?></td>
+                    <td class="mono"><?= $i + 1 ?></td>
                     <td>
-                      <span class="badge <?= $bc ?>">
-                        <?= $st ?>
+                      <span class="badge <?= $sm['badge'] ?>">
+                        <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $sm['icon'] ?>"></use></svg>
+                        <?= htmlspecialchars($st) ?>
                       </span>
                     </td>
                     <td class="mono"><?= $run['count'] ?></td>
                     <td class="mono"><?= $tFrom ?></td>
                     <td class="mono"><?= $tTo ?></td>
                     <td class="mono"><?= $run['count'] > 1 ? $durStr : '—' ?></td>
-                    <td style="font-size:12.5px;color:var(--text2)"><?= $desc ?></td>
+                    <td><?= htmlspecialchars($sm['msg']) ?></td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>
             </table>
           <?php endif; ?>
         </div>
-      </div>
+      </section>
 
       <!-- HOURLY BREAKDOWN -->
-      <div class="panel">
+      <section class="panel" aria-label="Hourly breakdown">
         <div class="panel-header">
-          <div class="panel-title"><i class='bx bx-time'></i> Hourly Breakdown</div>
+          <div class="panel-title">
+            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            Hourly Breakdown
+          </div>
           <span class="panel-badge teal">Last 12 hours</span>
         </div>
         <?php if (empty($hourly)): ?>
-          <div class="empty-state"><i class='bx bx-time'></i>
+          <div class="empty-state">
+            <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
             <p>No data in the last 12 hours.</p>
           </div>
         <?php else: ?>
+          <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Hour</th>
                 <th>Total</th>
-                <th><span class="badge normal" style="font-size:10px">Safe</span></th>
-                <th><span class="badge warning" style="font-size:10px">Warning</span></th>
-                <th><span class="badge danger" style="font-size:10px">Danger</span></th>
+                <th><span class="badge normal">Safe</span></th>
+                <th><span class="badge caution">Caution</span></th>
+                <th><span class="badge warning">Warning</span></th>
+                <th><span class="badge danger">Danger</span></th>
                 <th>Breakdown</th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($hourly as $h):
-                $total  = max($h['total'], 1);
+                $total   = max($h['total'], 1);
                 $safePct = round(($h['safe_c'] / $total) * 100);
+                $cautPct = round((($h['caution_c'] ?? 0) / $total) * 100);
                 $warnPct = round(($h['warn_c'] / $total) * 100);
                 $dangPct = round(($h['danger_c'] / $total) * 100);
               ?>
@@ -384,12 +327,16 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                   <td class="mono"><?= date('H:00', strtotime($h['hour_slot'])) ?></td>
                   <td class="mono"><?= $h['total'] ?></td>
                   <td class="mono" style="color:var(--ok)"><?= $h['safe_c'] ?></td>
+                  <td class="mono" style="color:var(--caution)"><?= $h['caution_c'] ?? 0 ?></td>
                   <td class="mono" style="color:var(--warn)"><?= $h['warn_c'] ?></td>
                   <td class="mono" style="color:var(--danger)"><?= $h['danger_c'] ?></td>
                   <td>
                     <div class="hour-bar">
                       <?php if ($safePct > 0): ?>
                         <div class="hour-bar-seg safe" style="width:<?= $safePct ?>%" title="Safe: <?= $safePct ?>%"></div>
+                      <?php endif; ?>
+                      <?php if ($cautPct > 0): ?>
+                        <div class="hour-bar-seg caut" style="width:<?= $cautPct ?>%" title="Caution: <?= $cautPct ?>%"></div>
                       <?php endif; ?>
                       <?php if ($warnPct > 0): ?>
                         <div class="hour-bar-seg warn" style="width:<?= $warnPct ?>%" title="Warning: <?= $warnPct ?>%"></div>
@@ -403,28 +350,13 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
               <?php endforeach; ?>
             </tbody>
           </table>
+          </div>
         <?php endif; ?>
-      </div>
+      </section>
 
-    </div>
+    </main>
   </div>
 
-
-  <script>
-    setInterval(() => {
-      document.getElementById('clock').textContent = new Date().toTimeString().slice(0, 8);
-    }, 1000);
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
-      document.getElementById('sidebarBackdrop').classList.toggle('open');
-    }
-
-    function closeSidebar() {
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('sidebarBackdrop').classList.remove('open');
-    }
-  </script>
 </body>
 
 </html>
