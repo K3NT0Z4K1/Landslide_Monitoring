@@ -19,20 +19,21 @@ $active_page   = 'risk_levels';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>Risk Levels — SlopeGuard</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Risk Levels &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/style.css" as="style">
-  <link rel="preload" href="../assets/img/icons/sprite.svg" as="image" type="image/svg+xml">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/shell.js" defer></script>
 </head>
 
@@ -44,19 +45,16 @@ $active_page   = 'risk_levels';
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
+          <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Risk-Based Classification</h1>
         <p>4-Level Landslide Risk Reference &amp; Sensor Thresholds &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+          <?= icon('ui-clock', 16) ?>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
-        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-        </button>
         <?= sg_render_topbar_user() ?>
       </div>
     </header>
@@ -74,7 +72,7 @@ $active_page   = 'risk_levels';
                   <div class="risk-level-kicker">Level <?= (int)$lvl['level'] ?> &middot; <?= htmlspecialchars($lvl['code']) ?></div>
                   <h2 class="risk-level-name"><?= htmlspecialchars($lvl['label']) ?></h2>
                 </div>
-                <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= htmlspecialchars($lvl['icon']) ?>"></use></svg>
+                <?= icon($lvl['icon'], 48) ?>
               </div>
 
               <p class="risk-level-desc"><?= htmlspecialchars($lvl['description']) ?></p>
@@ -97,7 +95,7 @@ $active_page   = 'risk_levels';
       <section class="panel" aria-label="Sensor threshold matrix">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-signal"></use></svg>
+            <?= icon('sensor-signal', 18) ?>
             Firmware Trigger Rules (Sensor_Nodes_1–3.ino)
           </div>
           <span class="panel-badge teal">Derived directly from node logic</span>
@@ -132,7 +130,7 @@ $active_page   = 'risk_levels';
                 <tr>
                   <td data-label="Risk Level">
                     <span class="badge <?= htmlspecialchars($lvl['badge_class']) ?>">
-                      <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= htmlspecialchars($lvl['icon']) ?>"></use></svg>
+                      <?= icon($lvl['icon'], 16) ?>
                       <?= htmlspecialchars($lvl['badge_label']) ?>
                     </span>
                   </td>
