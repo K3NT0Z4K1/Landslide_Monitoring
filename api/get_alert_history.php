@@ -4,7 +4,10 @@
    Used by: alert history tab (script.js)
 ============================================================ */
 
+define('SG_API_AUTH', true);
+require_once "../auth/auth_check.php";
 include "../config/db.php";
+require_once "../includes/helpers.php";
 header("Content-Type: application/json");
 
 $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 100;
@@ -30,7 +33,7 @@ $result = $stmt->get_result();
 
 $data = [];
 while ($row = $result->fetch_assoc()) {
-  $data[] = $row;
+  $data[] = sg_enrich_risk_row($row, 'status');
 }
 
 echo json_encode($data);
