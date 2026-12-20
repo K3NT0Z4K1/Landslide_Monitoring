@@ -1,6 +1,7 @@
 # Local uncommitted secrets
 config/secrets.php
 config/oauth.php
+config/mail.php
 
 # OS / Editor files
 .DS_Store

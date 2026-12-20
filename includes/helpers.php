@@ -120,13 +120,29 @@ if (!function_exists('sg_render_risk_meta_script')) {
 
 if (!function_exists('sg_render_topbar_user')) {
   /**
-   * Render the signed-in user's name and avatar chip for the dashboard topbar.
+   * Render admin pending-requests badge (when > 0) + signed-in user's name and avatar chip.
    */
   function sg_render_topbar_user(): string
   {
     $name    = $_SESSION['user_name']    ?? 'Admin';
     $picture = $_SESSION['user_picture'] ?? '';
     $role    = $_SESSION['user_role']    ?? 'admin';
+
+    $reqBadge = '';
+    if ($role === 'admin') {
+      global $conn;
+      if (isset($conn) && $conn instanceof mysqli) {
+        require_once __DIR__ . '/access_helper.php';
+        $pendingCnt = sg_pending_request_count($conn);
+        if ($pendingCnt > 0) {
+          $reqBadge = '<a href="access_requests.php" class="topbar-req-badge" aria-label="' . (int)$pendingCnt . ' pending access requests" title="Review pending access requests">'
+            . icon('ui-clock', 16)
+            . '<span>Requests</span>'
+            . '<span class="topbar-req-badge__num">' . (int)$pendingCnt . '</span>'
+            . '</a>';
+        }
+      }
+    }
 
     $safeName = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8');
     $safeRole = htmlspecialchars(ucfirst((string)$role), ENT_QUOTES, 'UTF-8');
@@ -140,7 +156,8 @@ if (!function_exists('sg_render_topbar_user')) {
         . '</span>';
     }
 
-    return '<div class="topbar-user" title="' . $safeName . ' (' . $safeRole . ')">'
+    return $reqBadge
+      . '<div class="topbar-user" title="' . $safeName . ' (' . $safeRole . ')">'
       . $avatar
       . '<span class="topbar-user__name">' . $safeName . '</span>'
       . '</div>';

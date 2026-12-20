@@ -86,6 +86,8 @@ if ($oauthErr === 'not_configured') {
   $error = "Your sign-in session expired or state did not match. Please try again.";
 } elseif ($oauthErr === 'failed') {
   $error = "Google Sign-In verification failed. Please try again.";
+} elseif ($oauthErr === 'expired') {
+  $error = "Your verification session expired. Please sign in with Google again.";
 } elseif (isset($_GET['expired'])) {
   $error = "Your session has expired. Please sign in again.";
 }
@@ -113,6 +115,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Please enter both your username and password.";
       } elseif ($expectedUser !== '' && $expectedHash !== '' && hash_equals($expectedUser, $username) && sg_verify_password($password, $expectedHash)) {
         sg_clear_failed_attempts();
+        unset($_SESSION['sg_pending_oauth']);
         session_regenerate_id(true);
         $_SESSION['admin']        = true;
         $_SESSION['user_id']      = 0;

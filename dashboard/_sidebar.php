@@ -5,10 +5,15 @@
  */
 require_once __DIR__ . '/../includes/brand.php';
 require_once __DIR__ . '/../includes/icons.php';
+require_once __DIR__ . '/../includes/access_helper.php';
 
-$active_page   = $active_page   ?? 'dashboard';
-$node          = $node          ?? 1;
-$unread_alerts = $unread_alerts ?? 0;
+$active_page      = $active_page   ?? 'dashboard';
+$node             = $node          ?? 1;
+$unread_alerts    = $unread_alerts ?? 0;
+$pending_requests = 0;
+if (($_SESSION['user_role'] ?? 'admin') === 'admin' && isset($conn) && $conn instanceof mysqli) {
+  $pending_requests = sg_pending_request_count($conn);
+}
 ?>
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()" aria-hidden="true"></div>
 <aside class="sidebar" id="sidebar" aria-label="Sidebar">
@@ -57,6 +62,13 @@ $unread_alerts = $unread_alerts ?? 0;
       <span class="nav-label">Risk Levels</span>
     </a>
     <?php if (($_SESSION['user_role'] ?? 'admin') === 'admin'): ?>
+      <a href="access_requests.php" class="nav-item <?= $active_page === 'access_requests' ? 'active' : '' ?>" title="Access Requests">
+        <?= icon('ui-clock', 20) ?>
+        <span class="nav-label">Access Requests</span>
+        <?php if ($pending_requests > 0): ?>
+          <span class="nav-alert-count nav-alert-count--brand" title="Pending access requests"><?= (int)$pending_requests ?></span>
+        <?php endif; ?>
+      </a>
       <a href="users.php" class="nav-item <?= $active_page === 'users' ? 'active' : '' ?>" title="Authorized Users">
         <?= icon('ui-user', 20) ?>
         <span class="nav-label">Authorized Users</span>

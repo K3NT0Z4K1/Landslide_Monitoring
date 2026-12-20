@@ -1,15 +1,13 @@
 <?php
 require_once "../auth/auth_check.php";
+sg_require_admin();
+
 require_once "../config/db.php";
 require_once "../includes/helpers.php";
+require_once "../includes/access_helper.php";
 
-$currentRole = $_SESSION['user_role'] ?? 'admin';
-$currentUid  = (int)($_SESSION['user_id'] ?? 0);
-
-if ($currentRole !== 'admin') {
-  http_response_code(403);
-  die('Forbidden: Administrator role required.');
-}
+$currentUid   = (int)($_SESSION['user_id'] ?? 0);
+$currentEmail = (string)($_SESSION['user_email'] ?? '');
 
 $unread_alerts = sg_recent_alert_count($conn);
 $active_page   = 'users';
@@ -19,56 +17,80 @@ $errorMsg      = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!sg_verify_csrf($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
     $errorMsg = 'Invalid security token. Please refresh and try again.';
   } else {
-    $action = $_POST['action'] ?? '';
+    $action   = $_POST['action'] ?? '';
+    $targetId = (int)($_POST['user_id'] ?? 0);
 
     if ($action === 'add') {
       $email = strtolower(trim((string)($_POST['email'] ?? '')));
-      $name  = trim((string)($_POST['name'] ?? ''));
+      $name  = sg_sanitize_plain_text((string)($_POST['name'] ?? ''), 120);
       $role  = ($_POST['role'] ?? 'viewer') === 'admin' ? 'admin' : 'viewer';
 
       if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errorMsg = 'Please enter a valid email address.';
       } else {
-        $ins = $conn->prepare("INSERT INTO admin_users (email, name, role, is_active) VALUES (?, ?, ?, 1)");
+        $approvedBy = $currentUid > 0 ? $currentUid : null;
+        $ins = $conn->prepare("INSERT INTO admin_users (email, name, role, is_active, approved_by, approved_at) VALUES (?, ?, ?, 1, ?, NOW())");
         if ($ins) {
-          $ins->bind_param('sss', $email, $name, $role);
-          if ($ins->execute()) {
-            $notice = "Added {$email} to the allowlist.";
-          } else {
+          $ins->bind_param('sssi', $email, $name, $role, $approvedBy);
+          try {
+            if ($ins->execute()) {
+              $notice = "Added {$email} as {$role}.";
+              if (sg_access_tables_ready($conn)) {
+                sg_log_admin_audit($conn, $currentUid, $currentEmail, 'add_user', $email, "Added directly with role={$role}");
+              }
+            } else {
+              $errorMsg = 'Could not add user (email may already exist).';
+            }
+          } catch (Throwable $e) {
             $errorMsg = 'Could not add user (email may already exist).';
           }
         }
       }
+    } elseif ($action === 'promote') {
+      $res = sg_admin_change_user_role($conn, $targetId, 'admin', $currentUid, $currentEmail);
+      if ($res['ok']) $notice = $res['message']; else $errorMsg = $res['message'];
+    } elseif ($action === 'demote') {
+      $res = sg_admin_change_user_role($conn, $targetId, 'viewer', $currentUid, $currentEmail);
+      if ($res['ok']) $notice = $res['message']; else $errorMsg = $res['message'];
     } elseif ($action === 'toggle') {
-      $targetId = (int)($_POST['user_id'] ?? 0);
-      if ($targetId === $currentUid && $currentUid > 0) {
-        $errorMsg = 'You cannot disable your own active account.';
-      } elseif ($targetId > 0) {
-        $tog = $conn->prepare("UPDATE admin_users SET is_active = IF(is_active = 1, 0, 1) WHERE id = ?");
-        $tog->bind_param('i', $targetId);
-        $tog->execute();
-        $notice = 'Updated user active status.';
-      }
+      $res = sg_admin_toggle_user_active($conn, $targetId, $currentUid, $currentEmail);
+      if ($res['ok']) $notice = $res['message']; else $errorMsg = $res['message'];
     } elseif ($action === 'delete') {
-      $targetId = (int)($_POST['user_id'] ?? 0);
-      if ($targetId === $currentUid && $currentUid > 0) {
-        $errorMsg = 'You cannot delete your own active account.';
-      } elseif ($targetId > 0) {
-        $del = $conn->prepare("DELETE FROM admin_users WHERE id = ?");
-        $del->bind_param('i', $targetId);
-        $del->execute();
-        $notice = 'Removed user from the allowlist.';
-      }
+      $res = sg_admin_delete_user($conn, $targetId, $currentUid, $currentEmail);
+      if ($res['ok']) $notice = $res['message']; else $errorMsg = $res['message'];
     }
   }
 }
 
 $tableExists = $conn->query("SHOW TABLES LIKE 'admin_users'");
-$users = ($tableExists && $tableExists->num_rows > 0)
-  ? $conn->query("SELECT id, email, name, picture, role, is_active, created_at, last_login FROM admin_users ORDER BY id ASC")
-  : null;
+$hasApprovalCols = false;
+if ($tableExists && $tableExists->num_rows > 0) {
+  $colChk = $conn->query("SHOW COLUMNS FROM admin_users LIKE 'approved_by'");
+  $hasApprovalCols = ($colChk && $colChk->num_rows > 0);
+}
+
+$users = null;
+if ($tableExists && $tableExists->num_rows > 0) {
+  if ($hasApprovalCols) {
+    $users = $conn->query("
+      SELECT u.id, u.email, u.name, u.picture, u.role, u.is_active, u.created_at, u.last_login,
+             u.approved_at, approver.email AS approved_by_email
+      FROM admin_users u
+      LEFT JOIN admin_users approver ON approver.id = u.approved_by
+      ORDER BY u.id ASC
+    ");
+  } else {
+    $users = $conn->query("
+      SELECT id, email, name, picture, role, is_active, created_at, last_login,
+             NULL AS approved_at, NULL AS approved_by_email
+      FROM admin_users
+      ORDER BY id ASC
+    ");
+  }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -105,7 +127,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
           <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Authorized Users</h1>
-        <p>Google Sign-In Allowlist &middot; <?= date('l, F j Y') ?></p>
+        <p>Google Sign-In Allowlist &amp; Role Management &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
@@ -118,17 +140,17 @@ $users = ($tableExists && $tableExists->num_rows > 0)
 
     <main class="page-content">
 
-      <?php if ($notice): ?>
+      <?php if ($notice !== ''): ?>
         <div class="alert-banner normal fade-in" role="status">
           <?= icon('status-safe', 18) ?>
-          <span><?= htmlspecialchars($notice) ?></span>
+          <span><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
       <?php endif; ?>
 
-      <?php if ($errorMsg): ?>
+      <?php if ($errorMsg !== ''): ?>
         <div class="alert-banner danger fade-in" role="alert">
           <?= icon('status-danger', 18) ?>
-          <span><?= htmlspecialchars($errorMsg) ?></span>
+          <span><?= htmlspecialchars($errorMsg, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
       <?php endif; ?>
 
@@ -150,7 +172,7 @@ $users = ($tableExists && $tableExists->num_rows > 0)
           </div>
           <div class="panel-body">
             <form method="POST" class="user-form-grid">
-              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+              <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
               <input type="hidden" name="action" value="add">
               <div class="user-field">
                 <label for="addEmail">Google Email</label>
@@ -158,13 +180,13 @@ $users = ($tableExists && $tableExists->num_rows > 0)
               </div>
               <div class="user-field">
                 <label for="addName">Display Name</label>
-                <input type="text" id="addName" name="name" placeholder="Full Name">
+                <input type="text" id="addName" name="name" maxlength="120" placeholder="Full Name">
               </div>
               <div class="user-field">
                 <label for="addRole">Role</label>
                 <select id="addRole" name="role">
+                  <option value="viewer" selected>Viewer</option>
                   <option value="admin">Admin</option>
-                  <option value="viewer">Viewer</option>
                 </select>
               </div>
               <button type="submit" class="btn-primary-sm">Add User</button>
@@ -193,34 +215,54 @@ $users = ($tableExists && $tableExists->num_rows > 0)
                 </tr>
               </thead>
               <tbody>
-                <?php while ($u = $users->fetch_assoc()): ?>
+                <?php while ($u = $users->fetch_assoc()):
+                  $uid      = (int)$u['id'];
+                  $uEmail   = (string)$u['email'];
+                  $isSelf   = ($uid === $currentUid && $currentUid > 0) || ($currentEmail !== '' && strtolower($uEmail) === strtolower($currentEmail));
+                  $isAdmin  = $u['role'] === 'admin';
+                  $isActive = (int)$u['is_active'] === 1;
+                ?>
                   <tr>
-                    <td class="mono" data-label="Email"><?= htmlspecialchars($u['email']) ?></td>
-                    <td data-label="Name"><?= htmlspecialchars($u['name'] ?: '—') ?></td>
-                    <td data-label="Role"><span class="badge neutral"><?= htmlspecialchars(ucfirst($u['role'])) ?></span></td>
-                    <td data-label="Status">
-                      <?php if ((int)$u['is_active'] === 1): ?>
-                        <span class="badge normal">Active</span>
+                    <td class="mono" data-label="Email"><?= htmlspecialchars($uEmail, ENT_QUOTES, 'UTF-8') ?></td>
+                    <td data-label="Name"><?= htmlspecialchars($u['name'] ?: '—', ENT_QUOTES, 'UTF-8') ?></td>
+                    <td data-label="Role">
+                      <?php if ($isAdmin): ?>
+                        <span class="badge brand-role"><?= icon('status-safe', 14) ?> Admin</span>
                       <?php else: ?>
-                        <span class="badge offline">Disabled</span>
+                        <span class="badge neutral"><?= icon('ui-user', 14) ?> Viewer</span>
                       <?php endif; ?>
                     </td>
-                    <td class="mono" data-label="Last Login"><?= htmlspecialchars($u['last_login'] ?: 'Never') ?></td>
+                    <td data-label="Status">
+                      <?php if ($isActive): ?>
+                        <span class="badge normal"><?= icon('status-safe', 14) ?> Active</span>
+                      <?php else: ?>
+                        <span class="badge offline"><?= icon('status-offline', 14) ?> Disabled</span>
+                      <?php endif; ?>
+                    </td>
+                    <td class="mono" data-label="Last Login"><?= htmlspecialchars($u['last_login'] ?: 'Never', ENT_QUOTES, 'UTF-8') ?></td>
                     <td data-label="Actions">
-                      <div style="display:inline-flex;gap:6px;flex-wrap:wrap;">
-                        <form method="POST" style="display:inline;">
-                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
-                          <input type="hidden" name="action" value="toggle">
-                          <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                          <button type="submit" class="export-btn" <?= ((int)$u['id'] === $currentUid && $currentUid > 0) ? 'disabled' : '' ?>>
-                            <?= (int)$u['is_active'] === 1 ? 'Disable' : 'Enable' ?>
+                      <div class="req-action-group">
+                        <form method="POST" style="display:inline;" data-confirm="<?= htmlspecialchars(($isAdmin ? 'Demote ' : 'Promote ') . $uEmail . ($isAdmin ? ' to Viewer?' : ' to Admin?'), ENT_QUOTES, 'UTF-8') ?>">
+                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                          <input type="hidden" name="action" value="<?= $isAdmin ? 'demote' : 'promote' ?>">
+                          <input type="hidden" name="user_id" value="<?= $uid ?>">
+                          <button type="submit" class="export-btn" <?= $isSelf ? 'disabled title="You cannot change your own role"' : '' ?>>
+                            <?= $isAdmin ? 'Demote' : 'Promote' ?>
                           </button>
                         </form>
-                        <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this user from the allowlist?');">
-                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                        <form method="POST" style="display:inline;" data-confirm="<?= htmlspecialchars(($isActive ? 'Disable ' : 'Enable ') . $uEmail . '?', ENT_QUOTES, 'UTF-8') ?>">
+                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                          <input type="hidden" name="action" value="toggle">
+                          <input type="hidden" name="user_id" value="<?= $uid ?>">
+                          <button type="submit" class="export-btn" <?= $isSelf ? 'disabled title="You cannot disable yourself"' : '' ?>>
+                            <?= $isActive ? 'Disable' : 'Enable' ?>
+                          </button>
+                        </form>
+                        <form method="POST" style="display:inline;" data-confirm="<?= htmlspecialchars('Remove ' . $uEmail . ' from the allowlist?', ENT_QUOTES, 'UTF-8') ?>">
+                          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                           <input type="hidden" name="action" value="delete">
-                          <input type="hidden" name="user_id" value="<?= (int)$u['id'] ?>">
-                          <button type="submit" class="export-btn" style="color:var(--danger);" <?= ((int)$u['id'] === $currentUid && $currentUid > 0) ? 'disabled' : '' ?>>
+                          <input type="hidden" name="user_id" value="<?= $uid ?>">
+                          <button type="submit" class="export-btn export-btn--danger" <?= $isSelf ? 'disabled title="You cannot remove yourself"' : '' ?>>
                             Remove
                           </button>
                         </form>
@@ -236,6 +278,17 @@ $users = ($tableExists && $tableExists->num_rows > 0)
 
     </main>
   </div>
+
+  <script>
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || !f.matches('form')) return;
+      var msg = f.getAttribute('data-confirm');
+      if (msg && !confirm(msg)) {
+        e.preventDefault();
+      }
+    });
+  </script>
 
 </body>
 
