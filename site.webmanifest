@@ -4,7 +4,7 @@
   "description": "Real-time IoT landslide early warning and sensor monitoring dashboard.",
   "start_url": "./auth/login.php",
   "display": "standalone",
-  "theme_color": "#0d2a2b",
+  "theme_color": "#0e6b6c",
   "background_color": "#f0f5f5",
   "icons": [
     {
