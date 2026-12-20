@@ -1,20 +1,18 @@
 <?php
 /**
- * Reusable SlopeGuard live-text wordmark component.
- *
- * Usage:
- *   require_once __DIR__ . '/../includes/brand.php';
- *   render_brand(['variant' => 'horizontal', 'theme' => 'light', 'base' => '../']);
+ * Reusable SlopeGuard live-text wordmark component using 3D brand icons (Phase 3).
  *
  * Options:
  *   variant: 'horizontal' | 'stacked' | 'icon-only'
- *   theme:   'light' | 'dark' | 'navy' | 'teal'
+ *   theme:   'light' | 'dark' | 'navy' | 'teal' | 'cube'
  *   size:    'sm' | 'md' | 'lg'
  *   base:    relative path prefix to project root (e.g. '../' from dashboard/ or auth/)
  *   tag:     wrapper HTML tag ('div' | 'a')
  *   href:    link URL if tag === 'a'
  *   show_tagline: bool (default true)
  */
+require_once __DIR__ . '/icons.php';
+
 if (!function_exists('render_brand')) {
   function render_brand(array $opts = []): string
   {
@@ -28,33 +26,40 @@ if (!function_exists('render_brand')) {
     $class        = $opts['class']        ?? '';
 
     $markMap = [
-      'light' => 'assets/img/brand/logo-mark.svg',
-      'dark'  => 'assets/img/brand/logo-mark-white.svg',
-      'navy'  => 'assets/img/brand/logo-mark-navy.svg',
-      'teal'  => 'assets/img/brand/logo-mark-teal.svg',
+      'light' => 'logo-mark-teal',
+      'dark'  => 'logo-mark',
+      'navy'  => 'logo-mark-navy',
+      'teal'  => 'logo-mark-teal',
+      'cube'  => 'logo-mark-light',
     ];
-    $markSrc = $base . ($markMap[$theme] ?? $markMap['light']);
+    $markName = $markMap[$theme] ?? $markMap['light'];
+    $pxMap    = ['sm' => 32, 'md' => 36, 'lg' => 56];
+    $px       = $pxMap[$size] ?? 36;
 
     $classes = ['sg-brand', 'sg-brand--' . $variant];
     if ($size === 'lg') $classes[] = 'sg-brand--lg';
     if ($class)         $classes[] = $class;
 
     $classAttr = htmlspecialchars(implode(' ', $classes), ENT_QUOTES, 'UTF-8');
-    $srcAttr   = htmlspecialchars($markSrc, ENT_QUOTES, 'UTF-8');
-    $altText   = ($variant === 'icon-only') ? 'SlopeGuard' : '';
-    $ariaHidden = ($variant === 'icon-only') ? '' : ' aria-hidden="true"';
-
-    $openTag = ($tag === 'a')
+    $openTag   = ($tag === 'a')
       ? '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" class="' . $classAttr . '">'
       : '<div class="' . $classAttr . '">';
-    $closeTag = ($tag === 'a') ? '</a>' : '</div>';
+    $closeTag  = ($tag === 'a') ? '</a>' : '</div>';
+
+    $markLabel = ($variant === 'icon-only') ? 'SlopeGuard' : '';
+    $markHtml  = icon($markName, $px, [
+      'base'          => $base,
+      'class'         => 'sg-brand__mark',
+      'label'         => $markLabel,
+      'fetchpriority' => 'high',
+    ]);
 
     $taglineHtml = $show_tagline
       ? '<span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>'
       : '';
 
     return $openTag
-      . '<img class="sg-brand__mark" src="' . $srcAttr . '" alt="' . $altText . '"' . $ariaHidden . '>'
+      . $markHtml
       . '<span class="sg-brand__text">'
       . '<span class="sg-brand__name">SlopeGuard</span>'
       . $taglineHtml
