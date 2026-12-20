@@ -81,20 +81,21 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>Readings Summary — SlopeGuard</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Readings Summary &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/style.css" as="style">
-  <link rel="preload" href="../assets/img/icons/sprite.svg" as="image" type="image/svg+xml">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
   <script src="../assets/js/shell.js" defer></script>
 </head>
 
@@ -107,18 +108,18 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="topbar-hamburger" onclick="toggleSidebar()" aria-label="Open navigation menu" aria-expanded="false">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-menu"></use></svg>
+          <?= icon('ui-menu', 20) ?>
         </button>
         <h1>Readings Summary</h1>
         <p><?= $node_labels[$node] ?> &middot; <?= date('l, F j Y') ?></p>
       </div>
       <div class="topbar-right">
         <div class="topbar-time" aria-label="Current local time">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+          <?= icon('ui-clock', 16) ?>
           <span id="clock"><?= date('H:i:s') ?></span>
         </div>
         <form method="GET" class="node-select-wrap">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
+          <?= icon('sensor-node', 20) ?>
           <label for="nodeSelect" class="sr-only">Select sensor node</label>
           <select id="nodeSelect" name="node" onchange="this.form.submit()">
             <option value="1" <?= $node == 1 ? 'selected' : '' ?>>Node 1</option>
@@ -126,9 +127,6 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
             <option value="3" <?= $node == 3 ? 'selected' : '' ?>>Node 3</option>
           </select>
         </form>
-        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-        </button>
         <?= sg_render_topbar_user() ?>
       </div>
     </header>
@@ -139,7 +137,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="stat-grid" aria-label="All-time status totals">
         <div class="stat-card">
           <div class="stat-label">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            <?= icon('nav-summary', 16) ?>
             Total Readings
           </div>
           <div class="stat-value"><?= number_format($stats['total'] ?? 0) ?></div>
@@ -147,7 +145,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         </div>
         <div class="stat-card ok-card">
           <div class="stat-label">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
+            <?= icon('status-safe', 16) ?>
             Level 1 &middot; Low
           </div>
           <div class="stat-value ok"><?= number_format($stats['safe_count'] ?? 0) ?></div>
@@ -157,7 +155,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         </div>
         <div class="stat-card caution-card">
           <div class="stat-label">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-caution"></use></svg>
+            <?= icon('status-caution', 16) ?>
             Level 2 &middot; Moderate
           </div>
           <div class="stat-value caution"><?= number_format($stats['caution_count'] ?? 0) ?></div>
@@ -167,7 +165,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         </div>
         <div class="stat-card warn-card">
           <div class="stat-label">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
+            <?= icon('status-warning', 16) ?>
             Level 3 &middot; High
           </div>
           <div class="stat-value warn"><?= number_format($stats['warn_count'] ?? 0) ?></div>
@@ -177,7 +175,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         </div>
         <div class="stat-card danger-card">
           <div class="stat-label">
-            <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+            <?= icon('status-danger', 16) ?>
             Level 4 &middot; Severe
           </div>
           <div class="stat-value danger"><?= number_format($stats['danger_count'] ?? 0) ?></div>
@@ -191,39 +189,39 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="panel" aria-label="Sensor averages">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            <?= icon('nav-summary', 18) ?>
             Sensor Averages — All Time
           </div>
           <span class="panel-badge teal"><?= $node_labels[$node] ?></span>
         </div>
         <div class="summary-averages-grid">
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-temperature"></use></svg>
+            <?= icon('sensor-temperature', 40) ?>
             <div class="avg-val"><?= $stats['avg_temp'] ?? '--' ?>°C</div>
             <div class="avg-lbl">Avg Temperature</div>
           </div>
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-humidity"></use></svg>
+            <?= icon('sensor-humidity', 40) ?>
             <div class="avg-val"><?= $stats['avg_hum'] ?? '--' ?>%</div>
             <div class="avg-lbl">Avg Humidity</div>
           </div>
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-soil"></use></svg>
+            <?= icon('sensor-soil', 40) ?>
             <div class="avg-val"><?= $stats['avg_soil'] ?? '--' ?>%</div>
             <div class="avg-lbl">Avg Soil Moisture</div>
           </div>
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-rain"></use></svg>
+            <?= icon('sensor-rain', 40) ?>
             <div class="avg-val"><?= $stats['avg_rain'] ?? '--' ?> mm</div>
             <div class="avg-lbl">Avg Rainfall</div>
           </div>
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <?= icon('ui-clock', 40) ?>
             <div class="avg-val avg-val--date mono"><?= $stats['first_reading'] ? date('M d, H:i', strtotime($stats['first_reading'])) : '--' ?></div>
             <div class="avg-lbl">First Reading</div>
           </div>
           <div class="avg-item">
-            <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <?= icon('ui-clock', 40) ?>
             <div class="avg-val avg-val--date mono"><?= $stats['last_reading'] ? date('M d, H:i', strtotime($stats['last_reading'])) : '--' ?></div>
             <div class="avg-lbl">Last Reading</div>
           </div>
@@ -234,7 +232,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="panel" aria-label="Status run digest">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+            <?= icon('nav-summary', 18) ?>
             Status Run Digest
           </div>
           <span class="panel-badge teal">Last 100 readings</span>
@@ -242,7 +240,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <div class="table-scroll">
           <?php if (empty($runs)): ?>
             <div class="empty-state">
-              <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
+              <?= icon('nav-summary', 72, ['lazy' => true]) ?>
               <p>No readings recorded yet.</p>
             </div>
           <?php else: ?>
@@ -271,7 +269,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                     <td class="mono"><?= $i + 1 ?></td>
                     <td>
                       <span class="badge <?= $sm['badge'] ?>" title="Internal code: <?= htmlspecialchars($st) ?>">
-                        <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $sm['icon'] ?>"></use></svg>
+                        <?= icon($sm['icon'], 16) ?>
                         <?= htmlspecialchars($sm['badge_label']) ?>
                       </span>
                     </td>
@@ -292,14 +290,14 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
       <section class="panel" aria-label="Hourly breakdown">
         <div class="panel-header">
           <div class="panel-title">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <?= icon('ui-clock', 18) ?>
             Hourly Breakdown
           </div>
           <span class="panel-badge teal">Last 12 hours</span>
         </div>
         <?php if (empty($hourly)): ?>
           <div class="empty-state">
-            <svg class="icon icon-xl" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-clock"></use></svg>
+            <?= icon('ui-clock', 72, ['lazy' => true]) ?>
             <p>No data in the last 12 hours.</p>
           </div>
         <?php else: ?>
