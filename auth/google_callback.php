@@ -54,25 +54,32 @@ function sg_render_unauthorized_page(string $email = '', string $reason = ''): v
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0d2a2b">
-    <title>Not Authorized — SlopeGuard</title>
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0e6b6c">
+    <title>Not Authorized &middot; SlopeGuard</title>
     <link rel="icon" href="../favicon.ico" sizes="any">
-    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="manifest" href="../site.webmanifest">
+    <link rel="preload" as="image" type="image/webp"
+          imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
     <link rel="stylesheet" href="../assets/css/tokens.css">
     <link rel="stylesheet" href="../assets/css/icons.css">
     <link rel="stylesheet" href="../assets/css/login.css">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="../assets/js/theme.js"></script>
   </head>
   <body>
-    <main class="login-page">
-      <section class="login-right" style="width:100%;min-height:100vh;">
-        <div class="login-card" style="max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;box-shadow:var(--shadow-lg);">
+    <main class="login-page" style="grid-template-columns:1fr;">
+      <section class="login-right" style="width:100%;min-height:100dvh;background:var(--bg);">
+        <div class="login-card" style="max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;box-shadow:var(--shadow-sm);">
           <div style="margin-bottom:18px;">
             <?= render_brand(['variant' => 'horizontal', 'theme' => 'light', 'base' => '../']) ?>
           </div>
+          <div style="display:flex;justify-content:center;margin:8px 0 14px;">
+            <?= icon('status-danger', 64, ['base' => '../']) ?>
+          </div>
           <div class="error-msg" role="alert">
-            <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+            <?= icon('status-danger', 18, ['base' => '../']) ?>
             <span>Access Not Authorized</span>
           </div>
           <?php if ($safeEmail !== ''): ?>
