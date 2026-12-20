@@ -18,7 +18,10 @@
  * }
  */
 
+define('SG_API_AUTH', true);
+require_once "../auth/auth_check.php";
 require_once "../config/db.php";
+require_once "../includes/helpers.php";
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
@@ -84,7 +87,7 @@ while ($row = $result->fetch_assoc()) {
       $row['status']
     ]);
   }
-  $rows[] = $row;
+  $rows[] = sg_enrich_risk_row($row, 'status');
 }
 
 echo json_encode($rows);
