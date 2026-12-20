@@ -12,8 +12,10 @@
  *   history_limit (int) number of history rows for charts/table (default 20, max 50)
  */
 
+define('SG_API_AUTH', true);
 require_once "../auth/auth_check.php";
 require_once "../config/db.php";
+require_once "../includes/helpers.php";
 header("Content-Type: application/json");
 header("Cache-Control: no-store");
 
@@ -38,6 +40,9 @@ $stmtLatest = $conn->prepare("
 $stmtLatest->bind_param("i", $node);
 $stmtLatest->execute();
 $latest = $stmtLatest->get_result()->fetch_assoc();
+if ($latest) {
+  $latest = sg_enrich_risk_row($latest, 'status');
+}
 
 /* 2. History (oldest -> newest) */
 $stmtHist = $conn->prepare("
@@ -58,7 +63,7 @@ $stmtHist = $conn->prepare("
 $stmtHist->bind_param("ii", $node, $historyLimit);
 $stmtHist->execute();
 $histRows = $stmtHist->get_result()->fetch_all(MYSQLI_ASSOC);
-$history = array_reverse($histRows);
+$history = array_map(fn($r) => sg_enrich_risk_row($r, 'status'), array_reverse($histRows));
 
 /* 3. Serial rows (oldest -> newest, incremental when after_id > 0) */
 if ($afterId > 0) {
@@ -100,6 +105,7 @@ foreach ($serialRows as &$row) {
       $row['status']
     ]);
   }
+  $row = sg_enrich_risk_row($row, 'status');
 }
 unset($row);
 
@@ -107,4 +113,5 @@ echo json_encode([
   "latest"      => $latest,
   "history"     => $history,
   "serial_rows" => $serialRows,
+  "risk_meta"   => sg_risk_payload_for_js(),
 ]);
