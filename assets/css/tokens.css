@@ -132,10 +132,15 @@
   --z-sidebar:      1001;
   --z-modal:        1100;
 
-  /* Motion */
-  --ease:   ease;
-  --t-fast: 150ms;
-  --t-med:  200ms;
+  /* Motion & Sidebar Rail Tokens */
+  --ease:                ease;
+  --t-fast:              150ms;
+  --t-med:               200ms;
+  --sidebar-rail:        64px;
+  --sidebar-open:        224px;
+  --sidebar-delay-open:  45ms;
+  --sidebar-delay-close: 150ms;
+  --t-sidebar:           200ms;
 
   color-scheme: light;
 }

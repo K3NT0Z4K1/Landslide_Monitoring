@@ -30,34 +30,62 @@ body {
 /* ============================================================
    SIDEBAR
 ============================================================ */
+/* ============================================================
+   SIDEBAR (64px Hover-to-Expand Overlay Rail on Desktop)
+============================================================ */
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
-  width: 232px;
+  width: var(--sidebar-rail);
   height: 100vh;
+  height: 100dvh;
   background: var(--brand);
   display: flex;
   flex-direction: column;
   z-index: var(--z-sidebar);
   border-right: 1px solid #0b5657;
+  overflow: hidden;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
-  transition: width var(--t-med) var(--ease), transform var(--t-med) var(--ease);
+  transition: width var(--t-sidebar) ease-out, box-shadow var(--t-sidebar) ease-out;
 }
 
 .sidebar-logo {
-  padding: 16px 14px;
+  padding: 14px;
+  min-height: 64px;
   border-bottom: 1px solid #0b5657;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: #ffffff;
+  flex-shrink: 0;
 }
 
-.sidebar-brand-link { min-width: 0; }
+.sidebar-brand-link {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-brand-link .sg-brand__mark,
+.sidebar-brand-link .sg-brand__mark img {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.sidebar-brand-link .sg-brand__text {
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 140ms ease-out 0ms;
+}
+
 .sidebar-brand-link .sg-brand__tagline {
   font-size: 9px;
   color: #dff2f2;
@@ -70,37 +98,29 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 36px;
+  min-height: 36px;
   border-radius: var(--r-sm);
   border: 1px solid #188b8d;
   background: #0b5657;
   color: #ffffff;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease-out, background var(--t-fast) var(--ease);
 }
 .sidebar-collapse-btn:hover { background: #084b4c; color: #ffffff; }
 .sidebar-collapse-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 
-.sidebar--collapsed { width: 72px; }
-.sidebar--collapsed .sidebar-logo { flex-direction: column; padding: 14px 10px; gap: 10px; }
-.sidebar--collapsed .sg-brand__text,
-.sidebar--collapsed .nav-label,
-.sidebar--collapsed .nav-section-label,
-.sidebar--collapsed .nav-alert-count { display: none; }
-.sidebar--collapsed .nav-item,
-.sidebar--collapsed .logout-btn { justify-content: center; padding: 11px; }
-
-body.has-collapsed-sidebar .main { margin-left: 72px; }
-
 .sidebar-nav {
   flex: 1;
-  padding: 14px 10px;
+  padding: 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 3px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .nav-section-label {
@@ -109,14 +129,20 @@ body.has-collapsed-sidebar .main { margin-left: 72px; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #dff2f2;
-  padding: 12px 11px 5px;
+  padding: 10px 12px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  min-height: 24px;
+  position: relative;
 }
 
 .nav-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px 8px 9px;
   border-radius: var(--r-sm);
   color: #eef7f7;
   text-decoration: none;
@@ -124,14 +150,28 @@ body.has-collapsed-sidebar .main { margin-left: 72px; }
   font-weight: 500;
   cursor: pointer;
   border: 1px solid transparent;
+  border-left: 3px solid transparent;
   background: transparent;
   width: 100%;
   font-family: var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 
 .nav-item i,
-.nav-item svg { font-size: 17px; flex-shrink: 0; }
+.nav-item svg,
+.nav-item .sg-icon {
+  flex-shrink: 0;
+}
+
+.nav-label {
+  opacity: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 140ms ease-out 0ms;
+}
+
 .nav-item:hover { background: #0b5657; color: #ffffff; }
 .nav-item.active {
   background: #084b4c;
@@ -143,32 +183,74 @@ body.has-collapsed-sidebar .main { margin-left: 72px; }
 .nav-item:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
 
 .sidebar-footer {
-  padding: 12px 10px;
+  padding: 10px;
   border-top: 1px solid #0b5657;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .logout-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 10px 12px;
+  min-height: 44px;
+  padding: 8px 12px 8px 9px;
   border-radius: var(--r-sm);
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
   color: #eef7f7;
   font-size: 13.5px;
   font-weight: 500;
   font-family: var(--font-sans);
   text-decoration: none;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
 .logout-btn i,
-.logout-btn svg { font-size: 17px; }
+.logout-btn svg,
+.logout-btn .sg-icon { flex-shrink: 0; }
 .logout-btn:hover { background: #991b1b; color: #ffffff; }
 .logout-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
+
+/* Expanded rail overlay state on desktop (hover/focus JS-timed or pinned) */
+@media (min-width: 961px) and (hover: hover) and (pointer: fine) {
+  .sidebar.is-expanded,
+  .sidebar:focus-within:not(.is-escape-collapsed),
+  html.sg-sidebar-pinned .sidebar {
+    width: var(--sidebar-open);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar.is-expanded .sg-brand__text,
+  .sidebar:focus-within:not(.is-escape-collapsed) .sg-brand__text,
+  html.sg-sidebar-pinned .sidebar .sg-brand__text,
+  .sidebar.is-expanded .nav-label,
+  .sidebar:focus-within:not(.is-escape-collapsed) .nav-label,
+  html.sg-sidebar-pinned .sidebar .nav-label {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 160ms ease-out 50ms;
+  }
+
+  .sidebar.is-expanded .sidebar-collapse-btn,
+  .sidebar:focus-within:not(.is-escape-collapsed) .sidebar-collapse-btn,
+  html.sg-sidebar-pinned .sidebar .sidebar-collapse-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 160ms ease-out 50ms, background var(--t-fast) var(--ease);
+  }
+
+  html.sg-sidebar-pinned .main {
+    margin-left: var(--sidebar-open);
+  }
+}
 
 /* ============================================================
    HAMBURGER + BACKDROP
@@ -190,11 +272,10 @@ body.has-collapsed-sidebar .main { margin-left: 72px; }
    MAIN LAYOUT & TOPBAR
 ============================================================ */
 .main {
-  margin-left: 232px;
+  margin-left: var(--sidebar-rail);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  transition: margin-left var(--t-med) var(--ease);
 }
 
 .topbar {

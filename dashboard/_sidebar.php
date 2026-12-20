@@ -15,6 +15,7 @@ if (($_SESSION['user_role'] ?? 'admin') === 'admin' && isset($conn) && $conn ins
   $pending_requests = sg_pending_request_count($conn);
 }
 ?>
+<script>try{if(localStorage.getItem('sg-sidebar-pinned')==='1')document.documentElement.classList.add('sg-sidebar-pinned');}catch(_){}</script>
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()" aria-hidden="true"></div>
 <aside class="sidebar" id="sidebar" aria-label="Sidebar">
   <div class="sidebar-logo">
@@ -27,7 +28,7 @@ if (($_SESSION['user_role'] ?? 'admin') === 'admin' && isset($conn) && $conn ins
       'show_tagline' => true,
       'class'        => 'sidebar-brand-link',
     ]) ?>
-    <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" aria-expanded="true" title="Toggle compact sidebar">
+    <button type="button" class="sidebar-collapse-btn" id="sidebarPinBtn" aria-label="Pin sidebar open" aria-pressed="false" title="Pin sidebar open">
       <?= icon('ui-menu', 18) ?>
     </button>
   </div>
