@@ -12,6 +12,22 @@ function escapeHtml(val) {
     .replace(/'/g, '&#39;');
 }
 
+function getRiskMeta() {
+  return window.SLOPEGUARD_RISK_META || { levels: {}, by_code: {}, offline: { icon: 'status-offline', pin: 'pin-offline', badge_label: 'Offline' } };
+}
+
+function resolveNodeLevel(alert, status) {
+  const meta = getRiskMeta();
+  if (String(status).toUpperCase() === 'OFFLINE') {
+    return { ...(meta.offline || {}), isOffline: true, level: 0, badge_label: 'Offline', pin: 'pin-offline', icon: 'status-offline', bg_token: '--offline-bg', color_token: '--offline', accent_token: '--offline-accent' };
+  }
+  const key = String(alert || 'SAFE').toUpperCase();
+  const lvl = (meta.by_code && meta.by_code[key]) || (meta.levels && meta.levels[1]) || {
+    level: 1, badge_label: 'Level 1 · Low', pin: 'pin-safe', icon: 'status-safe', bg_token: '--ok-bg', color_token: '--ok', accent_token: '--ok-accent'
+  };
+  return { ...lvl, isOffline: false };
+}
+
 /* Centered on seeded Manolo Fortich sensor nodes (db/slopeguard.sql) */
 const map = L.map('map', { zoomControl: true }).setView([8.2495, 124.7541], 16);
 
@@ -22,40 +38,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 
 let nodeLayer = L.layerGroup().addTo(map);
 
-function getPinUrl(alert, status) {
-  if (status === 'OFFLINE') return '../assets/img/pins/pin-offline.svg';
-  if (alert  === 'DANGER')  return '../assets/img/pins/pin-danger.svg';
-  if (alert  === 'WARNING') return '../assets/img/pins/pin-warning.svg';
-  if (alert  === 'CAUTION') return '../assets/img/pins/pin-caution.svg';
-  return '../assets/img/pins/pin-safe.svg';
-}
-
-function getHaloColor(alert) {
-  if (alert === 'DANGER')  return tok('--danger-accent', '#dc2626');
-  if (alert === 'WARNING') return tok('--warn-accent', '#f97316');
-  if (alert === 'CAUTION') return tok('--caution-accent', '#eab308');
-  return tok('--ok-accent', '#10b981');
-}
-
-function getStatusIconId(alert, status) {
-  if (status === 'OFFLINE') return 'status-offline';
-  if (alert  === 'DANGER')  return 'status-danger';
-  if (alert  === 'WARNING') return 'status-warning';
-  if (alert  === 'CAUTION') return 'status-caution';
-  return 'status-safe';
-}
-
-function getBadgeStyle(alert, status) {
-  if (status === 'OFFLINE') return `background:${tok('--offline-bg', '#f3f4f6')};color:${tok('--offline', '#4b5563')};`;
-  if (alert === 'DANGER')   return `background:${tok('--danger-bg', '#fef2f2')};color:${tok('--danger', '#b91c1c')};`;
-  if (alert === 'WARNING')  return `background:${tok('--warn-bg', '#fff7ed')};color:${tok('--warn', '#c2410c')};`;
-  if (alert === 'CAUTION')  return `background:${tok('--caution-bg', '#fefce8')};color:${tok('--caution', '#a16207')};`;
-  return `background:${tok('--ok-bg', '#e0f7f7')};color:${tok('--ok', '#0b6e6f')};`;
-}
-
-function makePinIcon(alert, status) {
+function makePinIcon(pinName) {
   return L.icon({
-    iconUrl: getPinUrl(alert, status),
+    iconUrl: `../assets/img/pins/${pinName}.svg`,
     iconSize: [32, 38],
     iconAnchor: [16, 36],
     popupAnchor: [0, -32]
@@ -65,22 +50,30 @@ function makePinIcon(alert, status) {
 function loadNodes() {
   if (document.hidden) return;
   fetch('../api/get_nodes.php')
-    .then(r => r.json())
+    .then(r => {
+      if (r.status === 401) {
+        window.location.href = '../auth/login.php?expired=1';
+        return null;
+      }
+      return r.json();
+    })
     .then(nodes => {
       if (!Array.isArray(nodes)) return;
       nodeLayer.clearLayers();
       const titleColor = tok('--text', '#051414');
-      const subColor = tok('--text2', '#0e3d3e');
+      const subColor   = tok('--text2', '#0e3d3e');
 
       nodes.forEach(node => {
         const alertVal  = node.alert || 'SAFE';
         const statusVal = node.status || 'OFFLINE';
+        const info      = resolveNodeLevel(alertVal, statusVal);
 
-        if (statusVal !== 'OFFLINE' && (alertVal === 'DANGER' || alertVal === 'WARNING' || alertVal === 'CAUTION')) {
+        if (!info.isOffline && info.level >= 2) {
+          const haloColor = tok(info.accent_token, '#eab308');
           L.circleMarker([node.latitude, node.longitude], {
             radius: 22,
-            color: getHaloColor(alertVal),
-            fillColor: getHaloColor(alertVal),
+            color: haloColor,
+            fillColor: haloColor,
             fillOpacity: 0.12,
             weight: 2,
             opacity: 0.55
@@ -88,30 +81,30 @@ function loadNodes() {
         }
 
         const marker = L.marker([node.latitude, node.longitude], {
-          icon: makePinIcon(alertVal, statusVal),
+          icon: makePinIcon(info.pin),
           title: String(node.node_name || 'Sensor Node'),
-          alt: `${node.node_name || 'Sensor Node'} (${statusVal}, ${alertVal})`
+          alt: `${node.node_name || 'Sensor Node'} (${statusVal}, ${info.badge_label})`
         }).addTo(nodeLayer);
 
         const safeName     = escapeHtml(node.node_name || ('Node ' + node.id));
         const safeLocation = escapeHtml(node.location || 'Unknown');
         const safeStatus   = escapeHtml(statusVal);
-        const safeAlert    = escapeHtml(alertVal);
-        const statusIcon   = getStatusIconId(alertVal, statusVal);
+        const safeBadge    = escapeHtml(info.badge_label);
+        const badgeStyle   = `background:${tok(info.bg_token, '#e0f7f7')};color:${tok(info.color_token, '#0b6e6f')};`;
 
         marker.bindPopup(`
-          <div style="font-family:var(--font-sans);min-width:195px;padding:2px 0">
+          <div style="font-family:var(--font-sans);min-width:205px;padding:2px 0">
             <div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;color:${titleColor};margin-bottom:8px">
               <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
               <span>${safeName}</span>
             </div>
             <div style="font-size:12.5px;color:${subColor};margin-bottom:3px">Location: ${safeLocation}</div>
             <div style="font-size:12.5px;color:${subColor};margin-bottom:10px">Link: ${safeStatus}</div>
-            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;${getBadgeStyle(alertVal, statusVal)}">
-              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#${statusIcon}"></use></svg>
-              ${safeAlert}
+            <span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;${badgeStyle}">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#${escapeHtml(info.icon)}"></use></svg>
+              ${safeBadge}
             </span>
-          </div>`, { maxWidth: 240 });
+          </div>`, { maxWidth: 250 });
       });
     })
     .catch(e => console.error(e));
@@ -119,16 +112,23 @@ function loadNodes() {
 
 const legend = L.control({ position: 'bottomright' });
 legend.onAdd = function () {
+  const meta   = getRiskMeta();
+  const levels = Object.values(meta.levels || {});
+  const rowsHtml = levels.length
+    ? levels.map(l => `<div class="map-legend-row"><img src="../assets/img/pins/${escapeHtml(l.pin)}.svg" width="16" height="16" alt=""> ${escapeHtml(l.badge_label)}</div>`).join('')
+    : `
+      <div class="map-legend-row"><img src="../assets/img/pins/pin-safe.svg" width="16" height="16" alt=""> Level 1 · Low</div>
+      <div class="map-legend-row"><img src="../assets/img/pins/pin-caution.svg" width="16" height="16" alt=""> Level 2 · Moderate</div>
+      <div class="map-legend-row"><img src="../assets/img/pins/pin-warning.svg" width="16" height="16" alt=""> Level 3 · High</div>
+      <div class="map-legend-row"><img src="../assets/img/pins/pin-danger.svg" width="16" height="16" alt=""> Level 4 · Severe</div>
+    `;
   const div = L.DomUtil.create('div', 'map-legend');
   div.innerHTML = `
     <h4>
       <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-gateway"></use></svg>
-      <span>Node Status</span>
+      <span>Risk Levels</span>
     </h4>
-    <div class="map-legend-row"><img src="../assets/img/pins/pin-safe.svg" width="16" height="16" alt=""> Safe</div>
-    <div class="map-legend-row"><img src="../assets/img/pins/pin-caution.svg" width="16" height="16" alt=""> Caution</div>
-    <div class="map-legend-row"><img src="../assets/img/pins/pin-warning.svg" width="16" height="16" alt=""> Warning</div>
-    <div class="map-legend-row"><img src="../assets/img/pins/pin-danger.svg" width="16" height="16" alt=""> Danger</div>
+    ${rowsHtml}
     <div class="map-legend-row"><img src="../assets/img/pins/pin-offline.svg" width="16" height="16" alt=""> Offline</div>
   `;
   return div;
@@ -142,7 +142,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('sg-theme-change', loadNodes);
 
-/* ── Sidebar open/close: disable map interaction on mobile ── */
 window.disableMapInteraction = function () {
   if (!map) return;
   map.dragging.disable();
