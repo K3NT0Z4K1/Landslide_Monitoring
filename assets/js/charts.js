@@ -304,5 +304,4 @@ window.SlopeGuardCharts = {
 
 document.addEventListener('DOMContentLoaded', () => {
   initCharts();
-  window.addEventListener('sg-theme-change', applyChartTheme);
 });
