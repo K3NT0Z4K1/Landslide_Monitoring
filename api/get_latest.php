@@ -4,7 +4,10 @@
    Used by: dashboard live cards (app.js)
 ============================================================ */
 
+define('SG_API_AUTH', true);
+require_once "../auth/auth_check.php";
 include "../config/db.php";
+require_once "../includes/helpers.php";
 header("Content-Type: application/json");
 
 $node = isset($_GET['node']) ? (int)$_GET['node'] : 1;
@@ -18,5 +21,6 @@ $stmt = $conn->prepare("
 $stmt->bind_param("i", $node);
 $stmt->execute();
 
-echo json_encode($stmt->get_result()->fetch_assoc());
+$row = $stmt->get_result()->fetch_assoc();
+echo json_encode($row ? sg_enrich_risk_row($row, 'status') : null);
 ?>
