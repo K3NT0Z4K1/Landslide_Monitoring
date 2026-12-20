@@ -129,6 +129,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle theme">
           <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
         </button>
+        <?= sg_render_topbar_user() ?>
       </div>
     </header>
 
@@ -147,7 +148,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <div class="stat-card ok-card">
           <div class="stat-label">
             <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-safe"></use></svg>
-            Safe
+            Level 1 &middot; Low
           </div>
           <div class="stat-value ok"><?= number_format($stats['safe_count'] ?? 0) ?></div>
           <div class="stat-unit">
@@ -157,7 +158,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <div class="stat-card caution-card">
           <div class="stat-label">
             <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-caution"></use></svg>
-            Caution
+            Level 2 &middot; Moderate
           </div>
           <div class="stat-value caution"><?= number_format($stats['caution_count'] ?? 0) ?></div>
           <div class="stat-unit">
@@ -167,7 +168,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <div class="stat-card warn-card">
           <div class="stat-label">
             <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-warning"></use></svg>
-            Warning
+            Level 3 &middot; High
           </div>
           <div class="stat-value warn"><?= number_format($stats['warn_count'] ?? 0) ?></div>
           <div class="stat-unit">
@@ -177,7 +178,7 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
         <div class="stat-card danger-card">
           <div class="stat-label">
             <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
-            Danger
+            Level 4 &middot; Severe
           </div>
           <div class="stat-value danger"><?= number_format($stats['danger_count'] ?? 0) ?></div>
           <div class="stat-unit">
@@ -269,9 +270,9 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
                   <tr>
                     <td class="mono"><?= $i + 1 ?></td>
                     <td>
-                      <span class="badge <?= $sm['badge'] ?>">
+                      <span class="badge <?= $sm['badge'] ?>" title="Internal code: <?= htmlspecialchars($st) ?>">
                         <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#<?= $sm['icon'] ?>"></use></svg>
-                        <?= htmlspecialchars($st) ?>
+                        <?= htmlspecialchars($sm['badge_label']) ?>
                       </span>
                     </td>
                     <td class="mono"><?= $run['count'] ?></td>
@@ -308,10 +309,10 @@ $node_labels = [1 => "Node 1 — Lower Slope A", 2 => "Node 2 — Lower Slope B"
               <tr>
                 <th>Hour</th>
                 <th>Total</th>
-                <th><span class="badge normal">Safe</span></th>
-                <th><span class="badge caution">Caution</span></th>
-                <th><span class="badge warning">Warning</span></th>
-                <th><span class="badge danger">Danger</span></th>
+                <th><span class="badge normal">L1 Low</span></th>
+                <th><span class="badge caution">L2 Mod</span></th>
+                <th><span class="badge warning">L3 High</span></th>
+                <th><span class="badge danger">L4 Sev</span></th>
                 <th>Breakdown</th>
               </tr>
             </thead>
