@@ -1,7 +1,8 @@
 <?php
 /**
- * Shared dashboard helpers: risk-level lookup/enrichment + lightweight queries.
+ * Shared dashboard helpers: risk-level lookup/enrichment + icon helpers + lightweight queries.
  */
+require_once __DIR__ . '/icons.php';
 
 if (!function_exists('sg_risk_config')) {
   function sg_risk_config(): array
@@ -106,12 +107,14 @@ if (!function_exists('sg_recent_alert_count')) {
 
 if (!function_exists('sg_render_risk_meta_script')) {
   /**
-   * Output window.SLOPEGUARD_RISK_META JSON once per page from config/risk_levels.php.
+   * Output window.SLOPEGUARD_RISK_META and window.SG_ICON_CFG once per page
+   * so JS shares both config/risk_levels.php and config/icon_map.php.
    */
-  function sg_render_risk_meta_script(): string
+  function sg_render_risk_meta_script(string $base = '../'): string
   {
     $json = json_encode(sg_risk_payload_for_js(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    return '<script>window.SLOPEGUARD_RISK_META = ' . $json . ';</script>';
+    return '<script>window.SLOPEGUARD_RISK_META = ' . $json . ';</script>' . "\n  "
+      . sg_render_icon_cfg_script($base);
   }
 }
 
@@ -133,7 +136,7 @@ if (!function_exists('sg_render_topbar_user')) {
       $avatar = '<img class="topbar-user__avatar" src="' . $safePic . '" alt="" referrerpolicy="no-referrer">';
     } else {
       $avatar = '<span class="topbar-user__icon" aria-hidden="true">'
-        . '<svg class="icon icon-sm"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>'
+        . icon('ui-user', 18)
         . '</span>';
     }
 
