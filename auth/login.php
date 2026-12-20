@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
-require_once __DIR__ . '/../includes/brand.php';
+require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/oauth_helper.php';
 
 sg_start_session();
@@ -109,7 +109,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       $expectedUser = defined('ADMIN_USER') ? ADMIN_USER : '';
       $expectedHash = defined('ADMIN_PASS_HASH') ? ADMIN_PASS_HASH : '';
 
-      if ($expectedUser !== '' && $expectedHash !== '' && hash_equals($expectedUser, $username) && sg_verify_password($password, $expectedHash)) {
+      if ($username === '' || $password === '') {
+        $error = "Please enter both your username and password.";
+      } elseif ($expectedUser !== '' && $expectedHash !== '' && hash_equals($expectedUser, $username) && sg_verify_password($password, $expectedHash)) {
         sg_clear_failed_attempts();
         session_regenerate_id(true);
         $_SESSION['admin']        = true;
@@ -129,105 +131,182 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   }
 }
 
-$csrfToken = sg_csrf_token();
+$csrfToken  = sg_csrf_token();
+$riskLevels = sg_risk_levels();
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0d2a2b">
-  <title>SlopeGuard — Sign In</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0e6b6c">
+  <title>Sign in &middot; SlopeGuard</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon.png" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="preload" href="../assets/css/tokens.css" as="style">
   <link rel="preload" href="../assets/css/login.css" as="style">
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="../assets/img/3d/brand/logo-mark-128.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 1x, ../assets/img/3d/brand/logo-mark-256.webp?v=<?= urlencode(SG_ICON_VERSION) ?> 2x">
+  <link rel="preload" as="image" media="(min-width: 901px)"
+        imagesrcset="../assets/img/login/hero-640.avif 640w, ../assets/img/login/hero-960.avif 960w, ../assets/img/login/hero-1280.avif 1280w, ../assets/img/login/hero-1600.avif 1600w"
+        imagesizes="54vw" type="image/avif">
   <link rel="stylesheet" href="../assets/css/tokens.css">
   <link rel="stylesheet" href="../assets/css/icons.css">
   <link rel="stylesheet" href="../assets/css/login.css">
-  <!-- Kept only for password lock icon (bx-lock-alt), not present in custom icon grid -->
-  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <script src="../assets/js/theme.js"></script>
 </head>
 <body>
 
 <main class="login-page">
 
-  <!-- LEFT: Branding -->
+  <!-- LEFT: Solid Deep-Teal Showcase Panel (~54%) -->
   <section class="login-left" aria-label="System overview">
-    <div class="login-left-inner">
 
-      <div class="login-logo-wrap">
-        <?= render_brand([
-          'variant' => 'horizontal',
-          'theme'   => 'light',
-          'size'    => 'lg',
-          'base'    => '../',
-        ]) ?>
+    <!-- Pure-CSS Rain Streaks in empty upper-right sky zone (never crosses text) -->
+    <div class="login-rain" aria-hidden="true">
+      <span class="login-rain-drop login-rain-drop--1"></span>
+      <span class="login-rain-drop login-rain-drop--2"></span>
+      <span class="login-rain-drop login-rain-drop--3"></span>
+      <span class="login-rain-drop login-rain-drop--4"></span>
+      <span class="login-rain-drop login-rain-drop--5"></span>
+      <span class="login-rain-drop login-rain-drop--6"></span>
+      <span class="login-rain-drop login-rain-drop--7"></span>
+      <span class="login-rain-drop login-rain-drop--8"></span>
+      <span class="login-rain-drop login-rain-drop--9"></span>
+      <span class="login-rain-drop login-rain-drop--10"></span>
+    </div>
+
+    <!-- Bottom-anchored Isometric Hillside Diorama (desktop only via media query) -->
+    <div class="login-hero-frame" aria-hidden="true">
+      <div class="login-hero-float">
+        <picture>
+          <!-- Prevent download below 901px desktop breakpoint -->
+          <source media="(max-width: 900px)"
+                  srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+          <source media="(min-width: 901px)"
+                  type="image/avif"
+                  srcset="../assets/img/login/hero-640.avif 640w, ../assets/img/login/hero-960.avif 960w, ../assets/img/login/hero-1280.avif 1280w, ../assets/img/login/hero-1600.avif 1600w"
+                  sizes="54vw">
+          <source media="(min-width: 901px)"
+                  type="image/webp"
+                  srcset="../assets/img/login/hero-640.webp 640w, ../assets/img/login/hero-960.webp 960w, ../assets/img/login/hero-1280.webp 1280w, ../assets/img/login/hero-1600.webp 1600w"
+                  sizes="54vw">
+          <source media="(min-width: 901px)"
+                  type="image/jpeg"
+                  srcset="../assets/img/login/hero-640.jpg 640w, ../assets/img/login/hero-960.jpg 960w, ../assets/img/login/hero-1280.jpg 1280w, ../assets/img/login/hero-1600.jpg 1600w"
+                  sizes="54vw">
+          <img src="../assets/img/login/hero-1280.jpg"
+               width="1280"
+               height="1599"
+               alt=""
+               aria-hidden="true"
+               fetchpriority="high"
+               decoding="async"
+               class="login-hero-img">
+        </picture>
       </div>
+    </div>
 
-      <div class="login-divider"></div>
+    <!-- Live Top Brand & Foreground Overlay Dock Over Solid #087275 / Scene -->
+    <div class="login-left-content">
+      <header class="login-hero-head">
+        <div class="login-hero-brand">
+          <?= icon('logo-mark', 44, ['class' => 'login-hero-mark', 'fetchpriority' => 'high']) ?>
+          <div>
+            <h2 class="login-hero-title">SlopeGuard</h2>
+            <p class="login-hero-tagline">Advanced Landslide Early Warning System</p>
+          </div>
+        </div>
+      </header>
 
-      <p class="login-desc">
-        Real-time early warning system for landslide detection across sensor nodes in Manolo Fortich, Bukidnon.
-      </p>
+      <div class="login-overlay-dock">
+        <ul class="login-features" aria-label="Key capabilities">
+          <li class="login-feature-item">
+            <?= icon('sensor-node', 40) ?>
+            <span>Real-time monitoring</span>
+          </li>
+          <li class="login-feature-item">
+            <?= icon('ui-sms', 40) ?>
+            <span>SMS &amp; buzzer alerts</span>
+          </li>
+          <li class="login-feature-item">
+            <?= icon('nav-map', 40) ?>
+            <span>Sensor map</span>
+          </li>
+          <li class="login-feature-item">
+            <?= icon('nav-alerts', 40) ?>
+            <span>Alert history</span>
+          </li>
+        </ul>
 
-      <div class="login-features">
-        <div class="login-feature-item">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#sensor-node"></use></svg>
-          <span>Real-time data from 3 active sensor nodes</span>
-        </div>
-        <div class="login-feature-item">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-sms"></use></svg>
-          <span>Automated risk detection and SMS alerts</span>
-        </div>
-        <div class="login-feature-item">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-map"></use></svg>
-          <span>Live geospatial node monitoring</span>
-        </div>
-        <div class="login-feature-item">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#nav-summary"></use></svg>
-          <span>Historical sensor trend analysis</span>
+        <div class="login-levels-strip" aria-label="Four landslide risk levels">
+          <?php foreach ($riskLevels as $idx => $lvl): ?>
+            <div class="login-level-pill">
+              <span class="login-level-dot login-level-dot--<?= htmlspecialchars($lvl['css_class']) ?> login-level-dot--step-<?= (int)$idx + 1 ?>" aria-hidden="true"></span>
+              <span>L<?= (int)$lvl['level'] ?> <?= htmlspecialchars($lvl['short_label']) ?></span>
+            </div>
+          <?php endforeach; ?>
         </div>
       </div>
-
-      <p class="login-region">Manolo Fortich, Bukidnon &middot; Philippines</p>
     </div>
   </section>
 
-  <!-- RIGHT: Form -->
+  <!-- RIGHT: Flat Light Form Panel (~46%, centered) -->
   <section class="login-right" aria-label="Administrator sign in">
-    <button type="button" class="login-theme-btn" data-theme-toggle aria-label="Toggle theme">
-      <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#action-theme"></use></svg>
-    </button>
-
     <div class="login-card">
-      <div class="login-mobile-brand">
-        <div class="sg-brand sg-brand--horizontal">
-          <img class="sg-brand__mark"
-               src="../assets/img/brand/logo-mark.svg"
-               data-logo-light="../assets/img/brand/logo-mark.svg"
-               data-logo-dark="../assets/img/brand/logo-mark-white.svg"
-               alt="" aria-hidden="true">
-          <span class="sg-brand__text">
-            <span class="sg-brand__name">SlopeGuard</span>
-            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
-          </span>
+
+      <div class="login-mobile-brand" aria-hidden="true">
+        <?= icon('logo-mark-navy', 40) ?>
+        <div>
+          <span class="login-mobile-brand-name">SlopeGuard</span>
+          <span class="login-mobile-brand-tag">Landslide Early Warning System</span>
         </div>
       </div>
 
-      <p class="login-card-label">Administrator Access</p>
-      <h1>Sign in to your account</h1>
-      <p class="login-card-sub">Authorized personnel only</p>
+      <h1>Sign in</h1>
+      <p class="login-card-sub">Access live slope telemetry and responder alerts.</p>
 
       <?php if ($error): ?>
         <div class="error-msg" role="alert">
-          <svg class="icon icon-md" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#status-danger"></use></svg>
+          <?= icon('status-danger', 20) ?>
           <span><?= htmlspecialchars($error) ?></span>
         </div>
+      <?php endif; ?>
+
+      <?php if ($passwordEnabled): ?>
+        <form method="POST" autocomplete="off" novalidate>
+          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+          <div class="input-group">
+            <label for="username">Username</label>
+            <div class="input-box">
+              <?= icon('ui-user', 18, ['class' => 'input-icon']) ?>
+              <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="password">Password</label>
+            <div class="input-box input-box--password">
+              <?= icon('ui-lock', 18, ['class' => 'input-icon']) ?>
+              <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="pw-toggle-btn" id="togglePasswordBtn" aria-label="Show password" aria-pressed="false" aria-controls="password">
+                <svg class="pw-eye-icon" id="pwEyeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn-login">
+            <span>Sign in</span>
+          </button>
+        </form>
+      <?php endif; ?>
+
+      <?php if ($googleEnabled && $passwordEnabled): ?>
+        <div class="login-or" aria-hidden="true">or</div>
       <?php endif; ?>
 
       <?php if ($googleEnabled): ?>
@@ -242,38 +321,38 @@ $csrfToken = sg_csrf_token();
         </a>
       <?php endif; ?>
 
-      <?php if ($googleEnabled && $passwordEnabled): ?>
-        <div class="login-or" aria-hidden="true">or</div>
-      <?php endif; ?>
-
-      <?php if ($passwordEnabled): ?>
-        <form method="POST" autocomplete="off">
-          <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
-          <div class="input-group">
-            <label for="username">Username</label>
-            <div class="input-box">
-              <svg class="icon icon-md input-icon" aria-hidden="true"><use href="../assets/img/icons/sprite.svg#ui-user"></use></svg>
-              <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
-            </div>
-          </div>
-          <div class="input-group">
-            <label for="password">Password</label>
-            <div class="input-box">
-              <i class='bx bx-lock-alt input-icon' aria-hidden="true"></i>
-              <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-            </div>
-          </div>
-          <button type="submit" class="btn-login">
-            <span>Sign In</span>
-          </button>
-        </form>
-      <?php endif; ?>
+      <footer class="login-footer-note">
+        SlopeGuard &copy; <?= date('Y') ?> &middot; Manolo Fortich, Bukidnon
+      </footer>
     </div>
-
-    <p class="login-footer-note">SlopeGuard &copy; <?= date('Y') ?> &middot; Manolo Fortich, Bukidnon</p>
   </section>
 
 </main>
+
+<script>
+  (function () {
+    const btn = document.getElementById('togglePasswordBtn');
+    const input = document.getElementById('password');
+    const icon = document.getElementById('pwEyeIcon');
+
+    document.addEventListener('visibilitychange', function () {
+      document.body.classList.toggle('is-tab-hidden', document.hidden);
+    });
+
+    if (!btn || !input || !icon) return;
+
+    const eyeOpen = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    const eyeOff  = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+
+    btn.addEventListener('click', function () {
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      icon.innerHTML = showing ? eyeOpen : eyeOff;
+    });
+  })();
+</script>
 
 </body>
 </html>
