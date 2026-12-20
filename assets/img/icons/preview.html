@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SlopeGuard — Icon & Brand Asset Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/icons.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #e6efef;
+      color: #051414;
+      padding: 28px;
+      line-height: 1.5;
+    }
+    header { margin-bottom: 24px; }
+    header h1 { font-size: 22px; font-weight: 600; }
+    header p { font-size: 13px; color: #366869; margin-top: 4px; }
+    .wordmarks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .wm-box {
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(14,159,160,0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .wm-box.light { background: #f0f5f5; color: #051414; }
+    .wm-box.dark  { background: #0a2020; color: #e0f7f7; }
+    .wm-label { font-family: 'DM Mono', monospace; font-size: 11px; opacity: 0.7; }
+    .group { margin-bottom: 28px; }
+    .group h2 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #0e3d3e;
+      margin-bottom: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid rgba(14,159,160,0.15);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #051414;
+    }
+    .samples { display: flex; flex-direction: column; gap: 6px; }
+    .bg {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .bg.light { background: #f0f5f5; color: #0e3d3e; }
+    .bg.dark  { background: #0a2020; color: #a8ede6; }
+    .sizes-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: #4a8a8b;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SlopeGuard — Phase 1 Asset Preview</h1>
+    <p>All 42 vectorized SVG icons at 16, 24, 32, and 48 px on light (#f0f5f5) and dark (#0a2020) backgrounds, plus live-text wordmark variants.</p>
+  </header>
+
+  <section class="group">
+    <h2>Wordmark Variants</h2>
+    <div class="wordmarks">
+      <div class="wm-box light">
+        <div class="wm-label">Horizontal · Light</div>
+        <div class="sg-brand sg-brand--horizontal">
+          <img class="sg-brand__mark" src="../brand/logo-mark.svg" alt="">
+          <div class="sg-brand__text">
+            <span class="sg-brand__name">SlopeGuard</span>
+            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
+          </div>
+        </div>
+      </div>
+      <div class="wm-box dark">
+        <div class="wm-label">Horizontal · Dark</div>
+        <div class="sg-brand sg-brand--horizontal">
+          <img class="sg-brand__mark" src="../brand/logo-mark-white.svg" alt="">
+          <div class="sg-brand__text">
+            <span class="sg-brand__name">SlopeGuard</span>
+            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
+          </div>
+        </div>
+      </div>
+      <div class="wm-box light">
+        <div class="wm-label">Stacked · Light</div>
+        <div class="sg-brand sg-brand--stacked sg-brand--lg">
+          <img class="sg-brand__mark" src="../brand/logo-mark.svg" alt="">
+          <div class="sg-brand__text">
+            <span class="sg-brand__name">SlopeGuard</span>
+            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
+          </div>
+        </div>
+      </div>
+      <div class="wm-box dark">
+        <div class="wm-label">Icon-Only · Dark</div>
+        <div class="sg-brand sg-brand--icon-only">
+          <img class="sg-brand__mark" src="../brand/logo-mark-white.svg" alt="SlopeGuard">
+          <div class="sg-brand__text">
+            <span class="sg-brand__name">SlopeGuard</span>
+            <span class="sg-brand__tagline">Advanced Landslide Early Warning System</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+    <section class="group">
+      <h2>Row 1 — Brand</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">logo-mark</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/logo-mark.svg" width="16" height="16" alt="logo-mark 16px" class="svg-img">
+            <img src="../brand/logo-mark.svg" width="24" height="24" alt="logo-mark 24px" class="svg-img">
+            <img src="../brand/logo-mark.svg" width="32" height="32" alt="logo-mark 32px" class="svg-img">
+            <img src="../brand/logo-mark.svg" width="48" height="48" alt="logo-mark 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#logo-mark"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#logo-mark"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#logo-mark"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#logo-mark"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">logo-mark-white</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/logo-mark-white.svg" width="16" height="16" alt="logo-mark-white 16px" class="svg-img">
+            <img src="../brand/logo-mark-white.svg" width="24" height="24" alt="logo-mark-white 24px" class="svg-img">
+            <img src="../brand/logo-mark-white.svg" width="32" height="32" alt="logo-mark-white 32px" class="svg-img">
+            <img src="../brand/logo-mark-white.svg" width="48" height="48" alt="logo-mark-white 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#logo-mark-white"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#logo-mark-white"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#logo-mark-white"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#logo-mark-white"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">logo-mark-navy</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/logo-mark-navy.svg" width="16" height="16" alt="logo-mark-navy 16px" class="svg-img">
+            <img src="../brand/logo-mark-navy.svg" width="24" height="24" alt="logo-mark-navy 24px" class="svg-img">
+            <img src="../brand/logo-mark-navy.svg" width="32" height="32" alt="logo-mark-navy 32px" class="svg-img">
+            <img src="../brand/logo-mark-navy.svg" width="48" height="48" alt="logo-mark-navy 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#logo-mark-navy"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#logo-mark-navy"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#logo-mark-navy"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#logo-mark-navy"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">logo-mark-teal</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/logo-mark-teal.svg" width="16" height="16" alt="logo-mark-teal 16px" class="svg-img">
+            <img src="../brand/logo-mark-teal.svg" width="24" height="24" alt="logo-mark-teal 24px" class="svg-img">
+            <img src="../brand/logo-mark-teal.svg" width="32" height="32" alt="logo-mark-teal 32px" class="svg-img">
+            <img src="../brand/logo-mark-teal.svg" width="48" height="48" alt="logo-mark-teal 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#logo-mark-teal"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#logo-mark-teal"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#logo-mark-teal"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#logo-mark-teal"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">app-icon</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/app-icon.svg" width="16" height="16" alt="app-icon 16px" class="svg-img">
+            <img src="../brand/app-icon.svg" width="24" height="24" alt="app-icon 24px" class="svg-img">
+            <img src="../brand/app-icon.svg" width="32" height="32" alt="app-icon 32px" class="svg-img">
+            <img src="../brand/app-icon.svg" width="48" height="48" alt="app-icon 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#app-icon"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#app-icon"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#app-icon"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#app-icon"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">favicon-mark</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../brand/favicon-mark.svg" width="16" height="16" alt="favicon-mark 16px" class="svg-img">
+            <img src="../brand/favicon-mark.svg" width="24" height="24" alt="favicon-mark 24px" class="svg-img">
+            <img src="../brand/favicon-mark.svg" width="32" height="32" alt="favicon-mark 32px" class="svg-img">
+            <img src="../brand/favicon-mark.svg" width="48" height="48" alt="favicon-mark 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#favicon-mark"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#favicon-mark"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#favicon-mark"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#favicon-mark"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 2 — Navigation</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">nav-dashboard</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-dashboard.svg" width="16" height="16" alt="nav-dashboard 16px" class="svg-img">
+            <img src="../icons/nav-dashboard.svg" width="24" height="24" alt="nav-dashboard 24px" class="svg-img">
+            <img src="../icons/nav-dashboard.svg" width="32" height="32" alt="nav-dashboard 32px" class="svg-img">
+            <img src="../icons/nav-dashboard.svg" width="48" height="48" alt="nav-dashboard 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-dashboard"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-dashboard"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-dashboard"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-dashboard"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">nav-map</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-map.svg" width="16" height="16" alt="nav-map 16px" class="svg-img">
+            <img src="../icons/nav-map.svg" width="24" height="24" alt="nav-map 24px" class="svg-img">
+            <img src="../icons/nav-map.svg" width="32" height="32" alt="nav-map 32px" class="svg-img">
+            <img src="../icons/nav-map.svg" width="48" height="48" alt="nav-map 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-map"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-map"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-map"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-map"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">nav-alerts</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-alerts.svg" width="16" height="16" alt="nav-alerts 16px" class="svg-img">
+            <img src="../icons/nav-alerts.svg" width="24" height="24" alt="nav-alerts 24px" class="svg-img">
+            <img src="../icons/nav-alerts.svg" width="32" height="32" alt="nav-alerts 32px" class="svg-img">
+            <img src="../icons/nav-alerts.svg" width="48" height="48" alt="nav-alerts 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-alerts"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-alerts"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-alerts"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-alerts"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">nav-summary</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-summary.svg" width="16" height="16" alt="nav-summary 16px" class="svg-img">
+            <img src="../icons/nav-summary.svg" width="24" height="24" alt="nav-summary 24px" class="svg-img">
+            <img src="../icons/nav-summary.svg" width="32" height="32" alt="nav-summary 32px" class="svg-img">
+            <img src="../icons/nav-summary.svg" width="48" height="48" alt="nav-summary 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-summary"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-summary"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-summary"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-summary"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">nav-serial</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-serial.svg" width="16" height="16" alt="nav-serial 16px" class="svg-img">
+            <img src="../icons/nav-serial.svg" width="24" height="24" alt="nav-serial 24px" class="svg-img">
+            <img src="../icons/nav-serial.svg" width="32" height="32" alt="nav-serial 32px" class="svg-img">
+            <img src="../icons/nav-serial.svg" width="48" height="48" alt="nav-serial 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-serial"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-serial"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-serial"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-serial"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">nav-logout</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/nav-logout.svg" width="16" height="16" alt="nav-logout 16px" class="svg-img">
+            <img src="../icons/nav-logout.svg" width="24" height="24" alt="nav-logout 24px" class="svg-img">
+            <img src="../icons/nav-logout.svg" width="32" height="32" alt="nav-logout 32px" class="svg-img">
+            <img src="../icons/nav-logout.svg" width="48" height="48" alt="nav-logout 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#nav-logout"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#nav-logout"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#nav-logout"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#nav-logout"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 3 — Sensors</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">sensor-temperature</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-temperature.svg" width="16" height="16" alt="sensor-temperature 16px" class="svg-img">
+            <img src="../icons/sensor-temperature.svg" width="24" height="24" alt="sensor-temperature 24px" class="svg-img">
+            <img src="../icons/sensor-temperature.svg" width="32" height="32" alt="sensor-temperature 32px" class="svg-img">
+            <img src="../icons/sensor-temperature.svg" width="48" height="48" alt="sensor-temperature 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-temperature"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-temperature"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-temperature"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-temperature"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">sensor-humidity</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-humidity.svg" width="16" height="16" alt="sensor-humidity 16px" class="svg-img">
+            <img src="../icons/sensor-humidity.svg" width="24" height="24" alt="sensor-humidity 24px" class="svg-img">
+            <img src="../icons/sensor-humidity.svg" width="32" height="32" alt="sensor-humidity 32px" class="svg-img">
+            <img src="../icons/sensor-humidity.svg" width="48" height="48" alt="sensor-humidity 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-humidity"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-humidity"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-humidity"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-humidity"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">sensor-soil</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-soil.svg" width="16" height="16" alt="sensor-soil 16px" class="svg-img">
+            <img src="../icons/sensor-soil.svg" width="24" height="24" alt="sensor-soil 24px" class="svg-img">
+            <img src="../icons/sensor-soil.svg" width="32" height="32" alt="sensor-soil 32px" class="svg-img">
+            <img src="../icons/sensor-soil.svg" width="48" height="48" alt="sensor-soil 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-soil"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-soil"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-soil"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-soil"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">sensor-rain</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-rain.svg" width="16" height="16" alt="sensor-rain 16px" class="svg-img">
+            <img src="../icons/sensor-rain.svg" width="24" height="24" alt="sensor-rain 24px" class="svg-img">
+            <img src="../icons/sensor-rain.svg" width="32" height="32" alt="sensor-rain 32px" class="svg-img">
+            <img src="../icons/sensor-rain.svg" width="48" height="48" alt="sensor-rain 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-rain"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-rain"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-rain"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-rain"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">sensor-signal</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-signal.svg" width="16" height="16" alt="sensor-signal 16px" class="svg-img">
+            <img src="../icons/sensor-signal.svg" width="24" height="24" alt="sensor-signal 24px" class="svg-img">
+            <img src="../icons/sensor-signal.svg" width="32" height="32" alt="sensor-signal 32px" class="svg-img">
+            <img src="../icons/sensor-signal.svg" width="48" height="48" alt="sensor-signal 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-signal"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-signal"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-signal"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-signal"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">sensor-node</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/sensor-node.svg" width="16" height="16" alt="sensor-node 16px" class="svg-img">
+            <img src="../icons/sensor-node.svg" width="24" height="24" alt="sensor-node 24px" class="svg-img">
+            <img src="../icons/sensor-node.svg" width="32" height="32" alt="sensor-node 32px" class="svg-img">
+            <img src="../icons/sensor-node.svg" width="48" height="48" alt="sensor-node 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#sensor-node"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#sensor-node"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#sensor-node"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#sensor-node"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 4 — Status</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">status-safe</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-safe.svg" width="16" height="16" alt="status-safe 16px" class="svg-img">
+            <img src="../icons/status-safe.svg" width="24" height="24" alt="status-safe 24px" class="svg-img">
+            <img src="../icons/status-safe.svg" width="32" height="32" alt="status-safe 32px" class="svg-img">
+            <img src="../icons/status-safe.svg" width="48" height="48" alt="status-safe 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-safe"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-safe"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-safe"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-safe"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">status-caution</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-caution.svg" width="16" height="16" alt="status-caution 16px" class="svg-img">
+            <img src="../icons/status-caution.svg" width="24" height="24" alt="status-caution 24px" class="svg-img">
+            <img src="../icons/status-caution.svg" width="32" height="32" alt="status-caution 32px" class="svg-img">
+            <img src="../icons/status-caution.svg" width="48" height="48" alt="status-caution 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-caution"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-caution"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-caution"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-caution"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">status-warning</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-warning.svg" width="16" height="16" alt="status-warning 16px" class="svg-img">
+            <img src="../icons/status-warning.svg" width="24" height="24" alt="status-warning 24px" class="svg-img">
+            <img src="../icons/status-warning.svg" width="32" height="32" alt="status-warning 32px" class="svg-img">
+            <img src="../icons/status-warning.svg" width="48" height="48" alt="status-warning 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-warning"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-warning"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-warning"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-warning"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">status-danger</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-danger.svg" width="16" height="16" alt="status-danger 16px" class="svg-img">
+            <img src="../icons/status-danger.svg" width="24" height="24" alt="status-danger 24px" class="svg-img">
+            <img src="../icons/status-danger.svg" width="32" height="32" alt="status-danger 32px" class="svg-img">
+            <img src="../icons/status-danger.svg" width="48" height="48" alt="status-danger 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-danger"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-danger"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-danger"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-danger"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">status-offline</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-offline.svg" width="16" height="16" alt="status-offline 16px" class="svg-img">
+            <img src="../icons/status-offline.svg" width="24" height="24" alt="status-offline 24px" class="svg-img">
+            <img src="../icons/status-offline.svg" width="32" height="32" alt="status-offline 32px" class="svg-img">
+            <img src="../icons/status-offline.svg" width="48" height="48" alt="status-offline 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-offline"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-offline"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-offline"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-offline"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">status-gateway</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/status-gateway.svg" width="16" height="16" alt="status-gateway 16px" class="svg-img">
+            <img src="../icons/status-gateway.svg" width="24" height="24" alt="status-gateway 24px" class="svg-img">
+            <img src="../icons/status-gateway.svg" width="32" height="32" alt="status-gateway 32px" class="svg-img">
+            <img src="../icons/status-gateway.svg" width="48" height="48" alt="status-gateway 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#status-gateway"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#status-gateway"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#status-gateway"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#status-gateway"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 5 — Map Pins</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">pin-safe</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-safe.svg" width="16" height="16" alt="pin-safe 16px" class="svg-img">
+            <img src="../pins/pin-safe.svg" width="24" height="24" alt="pin-safe 24px" class="svg-img">
+            <img src="../pins/pin-safe.svg" width="32" height="32" alt="pin-safe 32px" class="svg-img">
+            <img src="../pins/pin-safe.svg" width="48" height="48" alt="pin-safe 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-safe"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-safe"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-safe"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-safe"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">pin-caution</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-caution.svg" width="16" height="16" alt="pin-caution 16px" class="svg-img">
+            <img src="../pins/pin-caution.svg" width="24" height="24" alt="pin-caution 24px" class="svg-img">
+            <img src="../pins/pin-caution.svg" width="32" height="32" alt="pin-caution 32px" class="svg-img">
+            <img src="../pins/pin-caution.svg" width="48" height="48" alt="pin-caution 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-caution"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-caution"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-caution"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-caution"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">pin-warning</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-warning.svg" width="16" height="16" alt="pin-warning 16px" class="svg-img">
+            <img src="../pins/pin-warning.svg" width="24" height="24" alt="pin-warning 24px" class="svg-img">
+            <img src="../pins/pin-warning.svg" width="32" height="32" alt="pin-warning 32px" class="svg-img">
+            <img src="../pins/pin-warning.svg" width="48" height="48" alt="pin-warning 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-warning"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-warning"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-warning"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-warning"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">pin-danger</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-danger.svg" width="16" height="16" alt="pin-danger 16px" class="svg-img">
+            <img src="../pins/pin-danger.svg" width="24" height="24" alt="pin-danger 24px" class="svg-img">
+            <img src="../pins/pin-danger.svg" width="32" height="32" alt="pin-danger 32px" class="svg-img">
+            <img src="../pins/pin-danger.svg" width="48" height="48" alt="pin-danger 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-danger"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-danger"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-danger"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-danger"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">pin-offline</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-offline.svg" width="16" height="16" alt="pin-offline 16px" class="svg-img">
+            <img src="../pins/pin-offline.svg" width="24" height="24" alt="pin-offline 24px" class="svg-img">
+            <img src="../pins/pin-offline.svg" width="32" height="32" alt="pin-offline 32px" class="svg-img">
+            <img src="../pins/pin-offline.svg" width="48" height="48" alt="pin-offline 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-offline"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-offline"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-offline"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-offline"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">pin-neutral</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../pins/pin-neutral.svg" width="16" height="16" alt="pin-neutral 16px" class="svg-img">
+            <img src="../pins/pin-neutral.svg" width="24" height="24" alt="pin-neutral 24px" class="svg-img">
+            <img src="../pins/pin-neutral.svg" width="32" height="32" alt="pin-neutral 32px" class="svg-img">
+            <img src="../pins/pin-neutral.svg" width="48" height="48" alt="pin-neutral 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#pin-neutral"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#pin-neutral"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#pin-neutral"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#pin-neutral"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 6 — Actions</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">action-pause</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-pause.svg" width="16" height="16" alt="action-pause 16px" class="svg-img">
+            <img src="../icons/action-pause.svg" width="24" height="24" alt="action-pause 24px" class="svg-img">
+            <img src="../icons/action-pause.svg" width="32" height="32" alt="action-pause 32px" class="svg-img">
+            <img src="../icons/action-pause.svg" width="48" height="48" alt="action-pause 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-pause"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-pause"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-pause"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-pause"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">action-play</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-play.svg" width="16" height="16" alt="action-play 16px" class="svg-img">
+            <img src="../icons/action-play.svg" width="24" height="24" alt="action-play 24px" class="svg-img">
+            <img src="../icons/action-play.svg" width="32" height="32" alt="action-play 32px" class="svg-img">
+            <img src="../icons/action-play.svg" width="48" height="48" alt="action-play 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-play"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-play"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-play"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-play"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">action-clear</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-clear.svg" width="16" height="16" alt="action-clear 16px" class="svg-img">
+            <img src="../icons/action-clear.svg" width="24" height="24" alt="action-clear 24px" class="svg-img">
+            <img src="../icons/action-clear.svg" width="32" height="32" alt="action-clear 32px" class="svg-img">
+            <img src="../icons/action-clear.svg" width="48" height="48" alt="action-clear 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-clear"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-clear"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-clear"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-clear"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">action-download</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-download.svg" width="16" height="16" alt="action-download 16px" class="svg-img">
+            <img src="../icons/action-download.svg" width="24" height="24" alt="action-download 24px" class="svg-img">
+            <img src="../icons/action-download.svg" width="32" height="32" alt="action-download 32px" class="svg-img">
+            <img src="../icons/action-download.svg" width="48" height="48" alt="action-download 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-download"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-download"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-download"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-download"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">action-export</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-export.svg" width="16" height="16" alt="action-export 16px" class="svg-img">
+            <img src="../icons/action-export.svg" width="24" height="24" alt="action-export 24px" class="svg-img">
+            <img src="../icons/action-export.svg" width="32" height="32" alt="action-export 32px" class="svg-img">
+            <img src="../icons/action-export.svg" width="48" height="48" alt="action-export 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-export"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-export"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-export"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-export"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">action-theme</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/action-theme.svg" width="16" height="16" alt="action-theme 16px" class="svg-img">
+            <img src="../icons/action-theme.svg" width="24" height="24" alt="action-theme 24px" class="svg-img">
+            <img src="../icons/action-theme.svg" width="32" height="32" alt="action-theme 32px" class="svg-img">
+            <img src="../icons/action-theme.svg" width="48" height="48" alt="action-theme 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#action-theme"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#action-theme"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#action-theme"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#action-theme"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+    <section class="group">
+      <h2>Row 7 — Utility</h2>
+      <div class="grid">
+      <div class="card">
+        <div class="card-name">ui-menu</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-menu.svg" width="16" height="16" alt="ui-menu 16px" class="svg-img">
+            <img src="../icons/ui-menu.svg" width="24" height="24" alt="ui-menu 24px" class="svg-img">
+            <img src="../icons/ui-menu.svg" width="32" height="32" alt="ui-menu 32px" class="svg-img">
+            <img src="../icons/ui-menu.svg" width="48" height="48" alt="ui-menu 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-menu"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-menu"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-menu"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-menu"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">ui-clock</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-clock.svg" width="16" height="16" alt="ui-clock 16px" class="svg-img">
+            <img src="../icons/ui-clock.svg" width="24" height="24" alt="ui-clock 24px" class="svg-img">
+            <img src="../icons/ui-clock.svg" width="32" height="32" alt="ui-clock 32px" class="svg-img">
+            <img src="../icons/ui-clock.svg" width="48" height="48" alt="ui-clock 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-clock"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-clock"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-clock"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-clock"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">ui-refresh</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-refresh.svg" width="16" height="16" alt="ui-refresh 16px" class="svg-img">
+            <img src="../icons/ui-refresh.svg" width="24" height="24" alt="ui-refresh 24px" class="svg-img">
+            <img src="../icons/ui-refresh.svg" width="32" height="32" alt="ui-refresh 32px" class="svg-img">
+            <img src="../icons/ui-refresh.svg" width="48" height="48" alt="ui-refresh 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-refresh"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-refresh"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-refresh"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-refresh"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">ui-sms</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-sms.svg" width="16" height="16" alt="ui-sms 16px" class="svg-img">
+            <img src="../icons/ui-sms.svg" width="24" height="24" alt="ui-sms 24px" class="svg-img">
+            <img src="../icons/ui-sms.svg" width="32" height="32" alt="ui-sms 32px" class="svg-img">
+            <img src="../icons/ui-sms.svg" width="48" height="48" alt="ui-sms 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-sms"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-sms"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-sms"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-sms"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">ui-buzzer</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-buzzer.svg" width="16" height="16" alt="ui-buzzer 16px" class="svg-img">
+            <img src="../icons/ui-buzzer.svg" width="24" height="24" alt="ui-buzzer 24px" class="svg-img">
+            <img src="../icons/ui-buzzer.svg" width="32" height="32" alt="ui-buzzer 32px" class="svg-img">
+            <img src="../icons/ui-buzzer.svg" width="48" height="48" alt="ui-buzzer 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-buzzer"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-buzzer"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-buzzer"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-buzzer"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div>
+      <div class="card">
+        <div class="card-name">ui-user</div>
+        <div class="samples">
+          <div class="bg light" title="Light background">
+            <img src="../icons/ui-user.svg" width="16" height="16" alt="ui-user 16px" class="svg-img">
+            <img src="../icons/ui-user.svg" width="24" height="24" alt="ui-user 24px" class="svg-img">
+            <img src="../icons/ui-user.svg" width="32" height="32" alt="ui-user 32px" class="svg-img">
+            <img src="../icons/ui-user.svg" width="48" height="48" alt="ui-user 48px" class="svg-img">
+          </div>
+          <div class="bg dark" title="Dark background (via sprite currentColor)">
+            <svg class="icon" style="width:16px;height:16px"><use href="sprite.svg#ui-user"></use></svg>
+            <svg class="icon" style="width:24px;height:24px"><use href="sprite.svg#ui-user"></use></svg>
+            <svg class="icon" style="width:32px;height:32px"><use href="sprite.svg#ui-user"></use></svg>
+            <svg class="icon" style="width:48px;height:48px"><use href="sprite.svg#ui-user"></use></svg>
+          </div>
+        </div>
+        <div class="sizes-label">16 · 24 · 32 · 48 px (top: img light, bottom: sprite dark)</div>
+      </div></div>
+    </section>
+</body>
+</html>
