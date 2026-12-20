@@ -182,6 +182,66 @@ body {
 .btn-login:active { transform: translateY(0); }
 .btn-login:focus-visible { outline: 2px solid var(--t400); outline-offset: 2px; }
 
+.btn-google {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  background: #ffffff;
+  border: 1px solid #747775;
+  border-radius: var(--r);
+  color: #1f1f1f;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+
+.btn-google:hover { background: #f8fafb; box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.btn-google:active { transform: translateY(0); }
+.btn-google:focus-visible { outline: 2px solid var(--t400); outline-offset: 2px; }
+
+[data-theme="dark"] .btn-google {
+  background: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+[data-theme="dark"] .btn-google:hover { background: #1e1f20; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn-google {
+    background: #131314;
+    border-color: #8e918f;
+    color: #e3e3e3;
+  }
+  :root:not([data-theme="light"]) .btn-google:hover { background: #1e1f20; }
+}
+
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 16px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.login-or::before,
+.login-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 .login-footer-note { position: absolute; bottom: 22px; font-size: 11px; color: var(--muted); }
 
 /* ===== RESPONSIVE ===== */
